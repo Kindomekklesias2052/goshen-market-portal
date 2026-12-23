@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Goshen Market</string>
+    <string name="title_activity_main">Goshen Market</string>
+    <string name="package_name">app.goshenmarket.portal</string>
+    <string name="custom_url_scheme">app.goshenmarket.portal</string>
+</resources>

@@ -1,0 +1,14 @@
+{
+  "issuer": "https://goshen.portal",
+  "updatedAt": "2026-12-19T00:00:00Z",
+  "keys": [
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "goshen-council-root-2026",
+      "use": "sig",
+      "x": "demo-placeholder-replaced-at-runtime-by-local-certifier-key",
+      "role": "Root Stewardship Council & Regional Certifier"
+    }
+  ]
+}

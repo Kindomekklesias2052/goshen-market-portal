@@ -1,0 +1,172 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --goshen-navy: #0c4a6e;
+    --goshen-navy-dark: #08334d;
+    --goshen-gold: #c8963e;
+    --goshen-gold-light: #f4e6c8;
+    --goshen-ivory: #f3f9fd;
+    --goshen-slate: #334155;
+  }
+
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--goshen-ivory);
+    color: #14213d;
+  }
+}
+
+/* ==========================================================================
+   1. RAINBOW RED — Crimson Ruby (Isa 11:2 Spirit of the LORD | Rev 5:12 Power)
+   ========================================================================== */
+[data-theme="rainbow-red"] body,
+[data-theme="rainbow-red"] .bg-\[\#f4f2ec\] { background-color: #fdf7f7 !important; }
+[data-theme="rainbow-red"] .bg-\[\#13315c\] { background-color: #6b1422 !important; }
+[data-theme="rainbow-red"] .bg-\[\#0b1f3b\] { background-color: #4a0c17 !important; }
+[data-theme="rainbow-red"] .bg-\[\#08162b\] { background-color: #33070f !important; }
+[data-theme="rainbow-red"] .bg-\[\#0d2445\] { background-color: #59101c !important; }
+[data-theme="rainbow-red"] .hover\:bg-\[\#1b4378\]:hover { background-color: #881b2d !important; }
+[data-theme="rainbow-red"] .text-\[\#13315c\] { color: #6b1422 !important; }
+[data-theme="rainbow-red"] .border-\[\#13315c\] { border-color: #6b1422 !important; }
+[data-theme="rainbow-red"] .bg-\[\#c8963e\] { background-color: #c83745 !important; }
+[data-theme="rainbow-red"] .hover\:bg-\[\#b08030\]:hover { background-color: #a82835 !important; }
+[data-theme="rainbow-red"] .from-\[\#0b1f3b\] { --tw-gradient-from: #4a0c17 !important; }
+[data-theme="rainbow-red"] .via-\[\#13315c\] { --tw-gradient-via: #6b1422 !important; }
+[data-theme="rainbow-red"] .to-\[\#1b4378\],
+[data-theme="rainbow-red"] .to-\[\#1a3f73\] { --tw-gradient-to: #8f1d30 !important; }
+[data-theme="rainbow-red"] .bg-\[\#13315c\]\/90 { background-color: rgb(107 20 34 / 0.92) !important; }
+[data-theme="rainbow-red"] .bg-\[\#13315c\]\/10 { background-color: rgb(107 20 34 / 0.1) !important; }
+[data-theme="rainbow-red"] .bg-\[\#13315c\]\/8 { background-color: rgb(107 20 34 / 0.08) !important; }
+
+/* ==========================================================================
+   2. RAINBOW ORANGE — Harvest Amber (Isa 11:2 Spirit of Wisdom | Rev 5:12 Wealth)
+   ========================================================================== */
+[data-theme="rainbow-orange"] body,
+[data-theme="rainbow-orange"] .bg-\[\#f4f2ec\] { background-color: #fffaf5 !important; }
+[data-theme="rainbow-orange"] .bg-\[\#13315c\] { background-color: #7c2d12 !important; }
+[data-theme="rainbow-orange"] .bg-\[\#0b1f3b\] { background-color: #571d0a !important; }
+[data-theme="rainbow-orange"] .bg-\[\#08162b\] { background-color: #3d1305 !important; }
+[data-theme="rainbow-orange"] .bg-\[\#0d2445\] { background-color: #69240e !important; }
+[data-theme="rainbow-orange"] .hover\:bg-\[\#1b4378\]:hover { background-color: #9a3412 !important; }
+[data-theme="rainbow-orange"] .text-\[\#13315c\] { color: #7c2d12 !important; }
+[data-theme="rainbow-orange"] .border-\[\#13315c\] { border-color: #7c2d12 !important; }
+[data-theme="rainbow-orange"] .bg-\[\#c8963e\] { background-color: #ea580c !important; }
+[data-theme="rainbow-orange"] .hover\:bg-\[\#b08030\]:hover { background-color: #c2410c !important; }
+[data-theme="rainbow-orange"] .from-\[\#0b1f3b\] { --tw-gradient-from: #571d0a !important; }
+[data-theme="rainbow-orange"] .via-\[\#13315c\] { --tw-gradient-via: #7c2d12 !important; }
+[data-theme="rainbow-orange"] .to-\[\#1b4378\],
+[data-theme="rainbow-orange"] .to-\[\#1a3f73\] { --tw-gradient-to: #9a3412 !important; }
+[data-theme="rainbow-orange"] .bg-\[\#13315c\]\/90 { background-color: rgb(124 45 18 / 0.92) !important; }
+[data-theme="rainbow-orange"] .bg-\[\#13315c\]\/10 { background-color: rgb(124 45 18 / 0.1) !important; }
+[data-theme="rainbow-orange"] .bg-\[\#13315c\]\/8 { background-color: rgb(124 45 18 / 0.08) !important; }
+
+/* ==========================================================================
+   3. RAINBOW YELLOW — Sunlit Topaz (Isa 11:2 Spirit of Understanding | Rev 5:12 Wisdom)
+   ========================================================================== */
+[data-theme="rainbow-yellow"] body,
+[data-theme="rainbow-yellow"] .bg-\[\#f4f2ec\] { background-color: #fefdf4 !important; }
+[data-theme="rainbow-yellow"] .bg-\[\#13315c\] { background-color: #5c4209 !important; }
+[data-theme="rainbow-yellow"] .bg-\[\#0b1f3b\] { background-color: #422e05 !important; }
+[data-theme="rainbow-yellow"] .bg-\[\#08162b\] { background-color: #2e2003 !important; }
+[data-theme="rainbow-yellow"] .bg-\[\#0d2445\] { background-color: #4f3807 !important; }
+[data-theme="rainbow-yellow"] .hover\:bg-\[\#1b4378\]:hover { background-color: #78560c !important; }
+[data-theme="rainbow-yellow"] .text-\[\#13315c\] { color: #5c4209 !important; }
+[data-theme="rainbow-yellow"] .border-\[\#13315c\] { border-color: #5c4209 !important; }
+[data-theme="rainbow-yellow"] .bg-\[\#c8963e\] { background-color: #ca8a04 !important; }
+[data-theme="rainbow-yellow"] .hover\:bg-\[\#b08030\]:hover { background-color: #a16207 !important; }
+[data-theme="rainbow-yellow"] .from-\[\#0b1f3b\] { --tw-gradient-from: #422e05 !important; }
+[data-theme="rainbow-yellow"] .via-\[\#13315c\] { --tw-gradient-via: #5c4209 !important; }
+[data-theme="rainbow-yellow"] .to-\[\#1b4378\],
+[data-theme="rainbow-yellow"] .to-\[\#1a3f73\] { --tw-gradient-to: #855e0e !important; }
+[data-theme="rainbow-yellow"] .bg-\[\#13315c\]\/90 { background-color: rgb(92 66 9 / 0.92) !important; }
+[data-theme="rainbow-yellow"] .bg-\[\#13315c\]\/10 { background-color: rgb(92 66 9 / 0.1) !important; }
+[data-theme="rainbow-yellow"] .bg-\[\#13315c\]\/8 { background-color: rgb(92 66 9 / 0.08) !important; }
+
+/* ==========================================================================
+   4. RAINBOW GREEN — Emerald Goshen (Isa 11:2 Spirit of Counsel | Rev 5:12 Might)
+   ========================================================================== */
+[data-theme="rainbow-green"] body,
+[data-theme="rainbow-green"] .bg-\[\#f4f2ec\] { background-color: #f4fbf6 !important; }
+[data-theme="rainbow-green"] .bg-\[\#13315c\] { background-color: #14432a !important; }
+[data-theme="rainbow-green"] .bg-\[\#0b1f3b\] { background-color: #0c2b1a !important; }
+[data-theme="rainbow-green"] .bg-\[\#08162b\] { background-color: #071d11 !important; }
+[data-theme="rainbow-green"] .bg-\[\#0d2445\] { background-color: #103722 !important; }
+[data-theme="rainbow-green"] .hover\:bg-\[\#1b4378\]:hover { background-color: #1b5938 !important; }
+[data-theme="rainbow-green"] .text-\[\#13315c\] { color: #14432a !important; }
+[data-theme="rainbow-green"] .border-\[\#13315c\] { border-color: #14432a !important; }
+[data-theme="rainbow-green"] .bg-\[\#c8963e\] { background-color: #1e7e48 !important; }
+[data-theme="rainbow-green"] .hover\:bg-\[\#b08030\]:hover { background-color: #166534 !important; }
+[data-theme="rainbow-green"] .from-\[\#0b1f3b\] { --tw-gradient-from: #0c2b1a !important; }
+[data-theme="rainbow-green"] .via-\[\#13315c\] { --tw-gradient-via: #14432a !important; }
+[data-theme="rainbow-green"] .to-\[\#1b4378\],
+[data-theme="rainbow-green"] .to-\[\#1a3f73\] { --tw-gradient-to: #1f633e !important; }
+[data-theme="rainbow-green"] .bg-\[\#13315c\]\/90 { background-color: rgb(20 67 42 / 0.92) !important; }
+[data-theme="rainbow-green"] .bg-\[\#13315c\]\/10 { background-color: rgb(20 67 42 / 0.1) !important; }
+[data-theme="rainbow-green"] .bg-\[\#13315c\]\/8 { background-color: rgb(20 67 42 / 0.08) !important; }
+
+/* ==========================================================================
+   5. RAINBOW BLUE — Sapphire Waters (Isa 11:2 Spirit of Might | Rev 5:12 Honor)
+   ========================================================================== */
+[data-theme="rainbow-blue"] body,
+[data-theme="rainbow-blue"] .bg-\[\#f4f2ec\] { background-color: #f3f9fd !important; }
+[data-theme="rainbow-blue"] .bg-\[\#13315c\] { background-color: #0c4a6e !important; }
+[data-theme="rainbow-blue"] .bg-\[\#0b1f3b\] { background-color: #08334d !important; }
+[data-theme="rainbow-blue"] .bg-\[\#08162b\] { background-color: #052336 !important; }
+[data-theme="rainbow-blue"] .bg-\[\#0d2445\] { background-color: #0a3e5c !important; }
+[data-theme="rainbow-blue"] .hover\:bg-\[\#1b4378\]:hover { background-color: #0369a1 !important; }
+[data-theme="rainbow-blue"] .text-\[\#13315c\] { color: #0c4a6e !important; }
+[data-theme="rainbow-blue"] .border-\[\#13315c\] { border-color: #0c4a6e !important; }
+[data-theme="rainbow-blue"] .bg-\[\#c8963e\] { background-color: #0284c7 !important; }
+[data-theme="rainbow-blue"] .hover\:bg-\[\#b08030\]:hover { background-color: #0369a1 !important; }
+[data-theme="rainbow-blue"] .from-\[\#0b1f3b\] { --tw-gradient-from: #08334d !important; }
+[data-theme="rainbow-blue"] .via-\[\#13315c\] { --tw-gradient-via: #0c4a6e !important; }
+[data-theme="rainbow-blue"] .to-\[\#1b4378\],
+[data-theme="rainbow-blue"] .to-\[\#1a3f73\] { --tw-gradient-to: #0369a1 !important; }
+[data-theme="rainbow-blue"] .bg-\[\#13315c\]\/90 { background-color: rgb(12 74 110 / 0.92) !important; }
+[data-theme="rainbow-blue"] .bg-\[\#13315c\]\/10 { background-color: rgb(12 74 110 / 0.1) !important; }
+[data-theme="rainbow-blue"] .bg-\[\#13315c\]\/8 { background-color: rgb(12 74 110 / 0.08) !important; }
+
+/* ==========================================================================
+   6. RAINBOW INDIGO — Royal Tabernacle (Isa 11:2 Spirit of Knowledge | Rev 5:12 Glory)
+   ========================================================================== */
+[data-theme="rainbow-indigo"] body,
+[data-theme="rainbow-indigo"] .bg-\[\#f4f2ec\] { background-color: #f5f5fc !important; }
+[data-theme="rainbow-indigo"] .bg-\[\#13315c\] { background-color: #262161 !important; }
+[data-theme="rainbow-indigo"] .bg-\[\#0b1f3b\] { background-color: #191545 !important; }
+[data-theme="rainbow-indigo"] .bg-\[\#08162b\] { background-color: #100d30 !important; }
+[data-theme="rainbow-indigo"] .bg-\[\#0d2445\] { background-color: #201b52 !important; }
+[data-theme="rainbow-indigo"] .hover\:bg-\[\#1b4378\]:hover { background-color: #3730a3 !important; }
+[data-theme="rainbow-indigo"] .text-\[\#13315c\] { color: #262161 !important; }
+[data-theme="rainbow-indigo"] .border-\[\#13315c\] { border-color: #262161 !important; }
+[data-theme="rainbow-indigo"] .bg-\[\#c8963e\] { background-color: #4f46e5 !important; }
+[data-theme="rainbow-indigo"] .hover\:bg-\[\#b08030\]:hover { background-color: #4338ca !important; }
+[data-theme="rainbow-indigo"] .from-\[\#0b1f3b\] { --tw-gradient-from: #191545 !important; }
+[data-theme="rainbow-indigo"] .via-\[\#13315c\] { --tw-gradient-via: #262161 !important; }
+[data-theme="rainbow-indigo"] .to-\[\#1b4378\],
+[data-theme="rainbow-indigo"] .to-\[\#1a3f73\] { --tw-gradient-to: #3730a3 !important; }
+[data-theme="rainbow-indigo"] .bg-\[\#13315c\]\/90 { background-color: rgb(38 33 97 / 0.92) !important; }
+[data-theme="rainbow-indigo"] .bg-\[\#13315c\]\/10 { background-color: rgb(38 33 97 / 0.1) !important; }
+[data-theme="rainbow-indigo"] .bg-\[\#13315c\]\/8 { background-color: rgb(38 33 97 / 0.08) !important; }
+
+/* ==========================================================================
+   7. RAINBOW VIOLET — Amethyst Crown (Isa 11:2 Fear of the LORD | Rev 5:12 Blessing)
+   ========================================================================== */
+[data-theme="rainbow-violet"] body,
+[data-theme="rainbow-violet"] .bg-\[\#f4f2ec\] { background-color: #faf6fd !important; }
+[data-theme="rainbow-violet"] .bg-\[\#13315c\] { background-color: #4a1d66 !important; }
+[data-theme="rainbow-violet"] .bg-\[\#0b1f3b\] { background-color: #331247 !important; }
+[data-theme="rainbow-violet"] .bg-\[\#08162b\] { background-color: #220b30 !important; }
+[data-theme="rainbow-violet"] .bg-\[\#0d2445\] { background-color: #3e1757 !important; }
+[data-theme="rainbow-violet"] .hover\:bg-\[\#1b4378\]:hover { background-color: #6b21a8 !important; }
+[data-theme="rainbow-violet"] .text-\[\#13315c\] { color: #4a1d66 !important; }
+[data-theme="rainbow-violet"] .border-\[\#13315c\] { border-color: #4a1d66 !important; }
+[data-theme="rainbow-violet"] .bg-\[\#c8963e\] { background-color: #7e22ce !important; }
+[data-theme="rainbow-violet"] .hover\:bg-\[\#b08030\]:hover { background-color: #6b21a8 !important; }
+[data-theme="rainbow-violet"] .from-\[\#0b1f3b\] { --tw-gradient-from: #331247 !important; }
+[data-theme="rainbow-violet"] .via-\[\#13315c\] { --tw-gradient-via: #4a1d66 !important; }
+[data-theme="rainbow-violet"] .to-\[\#1b4378\],
+[data-theme="rainbow-violet"] .to-\[\#1a3f73\] { --tw-gradient-to: #6b21a8 !important; }
+[data-theme="rainbow-violet"] .bg-\[\#13315c\]\/90 { background-color: rgb(74 29 102 / 0.92) !important; }
+[data-theme="rainbow-violet"] .bg-\[\#13315c\]\/10 { background-color: rgb(74 29 102 / 0.1) !important; }
+[data-theme="rainbow-violet"] .bg-\[\#13315c\]\/8 { background-color: rgb(74 29 102 / 0.08) !important; }

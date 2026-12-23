@@ -1,0 +1,638 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Goshen Christian Commerce & Stewardship Portal
+// ===============================================================
+//
+// Security Architecture: 3-Zone Privacy Model, Fail-Closed Default Deny
+// Authority Source: Firebase Auth Custom Claims ONLY
+//   - request.auth.token.stewardAdmin == true (Steward Admin role)
+//   - request.auth.token.houseName (string claim matching Chama house)
+//
+// Collection: users/{uid}
+//   Zone: 1/2 (Private Profile)
+//   Fields:
+//     - displayName: string (required, 1..100)
+//     - houseName: string (required, 1..100)
+//     - role: string enum ['MEMBER', 'PROVIDER', 'STEWARD_ADMIN'] (required; self-create MUST be 'MEMBER'; owner immutable)
+//     - standing: string enum ['ACTIVE', 'ON_HOLD', 'SUSPENDED'] (required; self-create MUST be 'ACTIVE'; owner immutable)
+//     - standingReason: string (optional, 0..500; stewardAdmin only)
+//     - createdAt: timestamp (required, immutable, recent on create)
+//     - updatedAt: timestamp (required)
+//
+// Collection: listings/{listingId}
+//   Zone: 3 (Publicly readable ONLY when status == 'ACTIVE')
+//   Fields:
+//     - ownerUid: string (required, 1..128, immutable)
+//     - title: string (required, 1..140)
+//     - description: string (required, 0..2000)
+//     - category: string (required, 1..60)
+//     - houseName: string (required, 1..100)
+//     - priceAmount: number (required, 0..100000000)
+//     - currency: string (required, 3..8)
+//     - status: string enum ['DRAFT', 'PENDING_REVIEW', 'ACTIVE', 'PAUSED', 'FLAGGED', 'REMOVED'] (required)
+//     - featured: bool (required; stewardAdmin controlled)
+//     - imageUrls: list<string> (optional, max 6 valid http(s) URLs <= 500 chars each)
+//     - createdAt: timestamp (required, immutable, recent on create)
+//     - updatedAt: timestamp (required)
+//
+// Collection: orders/{orderId}
+//   Zone: 2 (Buyer, Seller, and Steward Admin only)
+//   Fields:
+//     - buyerUid: string (required, 1..128, immutable)
+//     - sellerUid: string (required, 1..128, immutable, != buyerUid)
+//     - listingId: string (required, 1..128, immutable)
+//     - quantity: int (required, 1..1000, immutable)
+//     - totalAmount: number (required, 0..100000000, immutable)
+//     - currency: string (required, 3..8, immutable)
+//     - status: string enum ['REQUESTED', 'ACCEPTED', 'IN_FULFILLMENT', 'DELIVERED', 'COMPLETED', 'CANCELLED', 'DISPUTED'] (required)
+//     - fulfillmentNote: string (optional, 0..500)
+//     - createdAt: timestamp (required, immutable, recent on create)
+//     - updatedAt: timestamp (required)
+//
+// Collection: chama_entries/{entryId}
+//   Zone: 2 (House Members with matching houseName claim + Steward Admin; IMMUTABLE)
+//   Fields:
+//     - houseName: string (required, 1..100)
+//     - recordedByUid: string (required, 1..128)
+//     - entryType: string enum ['CONTRIBUTION', 'ADVANCE', 'REPAYMENT', 'BENEVOLENCE_GRANT'] (required)
+//     - amount: number (required, > 0, <= 100000000)
+//     - currency: string (required, 3..8)
+//     - usuryRate: number (required, MUST equal 0 — zero-usury invariant)
+//     - reference: string (required, 1..120)
+//     - note: string (optional, 0..500)
+//     - createdAt: timestamp (required, recent on create)
+//
+// Collection: audit_chain/{entryId}
+//   Zone: Append-Only WORM Hash Log (Hash-only, ZERO raw PII; IMMUTABLE)
+//   Fields:
+//     - prevHash: string (required, 64-char hex SHA-256 or '0' genesis sentinel)
+//     - entryHash: string (required, 64-char hex SHA-256)
+//     - eventType: string (required, 1..80)
+//     - timestamp: timestamp (required, recent on create)
+//     - actorHash: string (optional, 64-char hex SHA-256)
+//     - payloadHash: string (optional, 64-char hex SHA-256)
+//
+// Collection: jwks_keys/{kid}
+//   Zone: Public Read (Offline QR Verification); Steward Admin Write
+//   Fields:
+//     - kid: string (required, 1..64, matches doc ID, immutable)
+//     - kty: string enum ['OKP', 'EC', 'RSA'] (required)
+//     - crv: string (optional, 1..20)
+//     - x: string (optional, 1..512)
+//     - y: string (optional, 1..512)
+//     - n: string (optional, 1..2048)
+//     - e: string (optional, 1..32)
+//     - use: string enum ['sig'] (required)
+//     - alg: string enum ['EdDSA', 'ES256', 'RS256'] (required)
+//     - status: string enum ['ACTIVE', 'ROTATED', 'REVOKED'] (required)
+//     - createdAt: timestamp (required, immutable, recent on create)
+//     - updatedAt: timestamp (required)
+//
+// Collection: revocations/{certId}
+//   Zone: Public Read (Offline QR Verification); Steward Admin Write
+//   Fields:
+//     - certId: string (required, 1..128, matches doc ID, immutable)
+//     - reason: string (required, 1..200)
+//     - revokedAt: timestamp (required, immutable, recent on create)
+//     - revokedByUid: string (required, 1..128, immutable)
+//     - status: string enum ['REVOKED', 'REINSTATED'] (required)
+//     - updatedAt: timestamp (required)
+//
+// Collection: office_tickets/{ticketId}
+//   Zone: Public Create (Referral intake); Steward Admin Read/Update/Delete
+//   Fields:
+//     - visitorName: string (required, 1..100, immutable)
+//     - contactEmail: string (required, valid email <= 160, immutable)
+//     - subject: string (required, 1..140, immutable)
+//     - message: string (required, 10..2000, immutable)
+//     - housePreference: string (optional, 0..100)
+//     - status: string enum ['OPEN', 'IN_REVIEW', 'RESOLVED', 'CLOSED'] (required; 'OPEN' on create)
+//     - adminNote: string (optional, 0..1000; forbidden on public create)
+//     - createdAt: timestamp (required, immutable, recent on create)
+//     - updatedAt: timestamp (required)
+//
+// Collection: storehouse_vouchers/{voucherId}
+//   Zone: Strictly Private (Steward Admin + Recipient read-only)
+//   Fields:
+//     - recipientUid: string (required, 1..128, immutable)
+//     - issuedByUid: string (required, 1..128, immutable)
+//     - amount: number (required, > 0, <= 1000000, immutable)
+//     - currency: string (required, 3..8, immutable)
+//     - purpose: string (required, 1..300)
+//     - status: string enum ['ISSUED', 'REDEEMED', 'EXPIRED', 'VOIDED'] (required)
+//     - expiresAt: timestamp (required)
+//     - createdAt: timestamp (required, immutable, recent on create)
+//     - updatedAt: timestamp (required)
+//
+// Collection: safeguarding_cases/{caseId}
+//   Zone: Strictly Private (Steward Admin ONLY)
+//   Fields:
+//     - caseRef: string (required, 1..64, immutable)
+//     - reportedByUid: string (required, 1..128, immutable)
+//     - severity: string enum ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'] (required)
+//     - status: string enum ['OPEN', 'INVESTIGATING', 'REFERRED', 'CLOSED'] (required)
+//     - summary: string (required, 1..2000)
+//     - assignedStewardUid: string (optional, 1..128)
+//     - createdAt: timestamp (required, immutable, recent on create)
+//     - updatedAt: timestamp (required)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isStewardAdmin() {
+      return isAuthenticated() && request.auth.token.stewardAdmin == true;
+    }
+
+    function hasHouseClaim(houseName) {
+      return isAuthenticated()
+        && ('houseName' in request.auth.token)
+        && request.auth.token.houseName is string
+        && request.auth.token.houseName == houseName;
+    }
+
+    function isUserStandingActive(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid))
+        && get(/databases/$(database)/documents/users/$(uid)).data.standing == 'ACTIVE';
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isStringWithLength(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isStringWithLength(data[field], minLen, maxLen);
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() >= 5
+        && email.size() <= 160
+        && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string
+        && url.size() >= 8
+        && url.size() <= 500
+        && (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidImageUrlList(urls) {
+      return urls is list
+        && urls.size() <= 6
+        && (urls.size() < 1 || isValidUrl(urls[0]))
+        && (urls.size() < 2 || isValidUrl(urls[1]))
+        && (urls.size() < 3 || isValidUrl(urls[2]))
+        && (urls.size() < 4 || isValidUrl(urls[3]))
+        && (urls.size() < 5 || isValidUrl(urls[4]))
+        && (urls.size() < 6 || isValidUrl(urls[5]));
+    }
+
+    function isValidSha256Hex(val) {
+      return val is string && val.matches("^[a-fA-F0-9]{64}$");
+    }
+
+    function isValidPrevHash(val) {
+      return val is string && (val == "0" || val.matches("^[a-fA-F0-9]{64}$"));
+    }
+
+    function isRecent(time) {
+      return time is timestamp
+        && time > request.time - duration.value(5, 'm')
+        && time <= request.time + duration.value(1, 'm');
+    }
+
+    // ===============================================================
+    // Domain Validator Functions (called in BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data) {
+      return hasRequiredFields(['displayName', 'houseName', 'role', 'standing', 'createdAt', 'updatedAt'])
+        && hasOnlyAllowedFields(['displayName', 'houseName', 'role', 'standing', 'standingReason', 'createdAt', 'updatedAt'])
+        && isStringWithLength(data.displayName, 1, 100)
+        && isStringWithLength(data.houseName, 1, 100)
+        && data.role in ['MEMBER', 'PROVIDER', 'STEWARD_ADMIN']
+        && data.standing in ['ACTIVE', 'ON_HOLD', 'SUSPENDED']
+        && isValidOptionalString(data, 'standingReason', 0, 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidListing(data) {
+      return hasRequiredFields([
+          'ownerUid', 'title', 'description', 'category', 'houseName',
+          'priceAmount', 'currency', 'status', 'featured', 'createdAt', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields([
+          'ownerUid', 'title', 'description', 'category', 'houseName',
+          'priceAmount', 'currency', 'status', 'featured', 'imageUrls', 'createdAt', 'updatedAt'
+        ])
+        && isStringWithLength(data.ownerUid, 1, 128)
+        && isStringWithLength(data.title, 1, 140)
+        && isStringWithLength(data.description, 0, 2000)
+        && isStringWithLength(data.category, 1, 60)
+        && isStringWithLength(data.houseName, 1, 100)
+        && data.priceAmount is number && data.priceAmount >= 0 && data.priceAmount <= 100000000
+        && isStringWithLength(data.currency, 3, 8)
+        && data.status in ['DRAFT', 'PENDING_REVIEW', 'ACTIVE', 'PAUSED', 'FLAGGED', 'REMOVED']
+        && data.featured is bool
+        && (!('imageUrls' in data) || isValidImageUrlList(data.imageUrls))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return hasRequiredFields([
+          'buyerUid', 'sellerUid', 'listingId', 'quantity', 'totalAmount',
+          'currency', 'status', 'createdAt', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields([
+          'buyerUid', 'sellerUid', 'listingId', 'quantity', 'totalAmount',
+          'currency', 'status', 'fulfillmentNote', 'createdAt', 'updatedAt'
+        ])
+        && isStringWithLength(data.buyerUid, 1, 128)
+        && isStringWithLength(data.sellerUid, 1, 128)
+        && isStringWithLength(data.listingId, 1, 128)
+        && data.quantity is int && data.quantity >= 1 && data.quantity <= 1000
+        && data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 100000000
+        && isStringWithLength(data.currency, 3, 8)
+        && data.status in ['REQUESTED', 'ACCEPTED', 'IN_FULFILLMENT', 'DELIVERED', 'COMPLETED', 'CANCELLED', 'DISPUTED']
+        && isValidOptionalString(data, 'fulfillmentNote', 0, 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderTransition(prevStatus, newStatus, buyerUid, sellerUid) {
+      let isBuyer = isAuthenticated() && request.auth.uid == buyerUid;
+      let isSeller = isAuthenticated() && request.auth.uid == sellerUid;
+      return isStewardAdmin()
+        || (isBuyer && (
+            (prevStatus == newStatus)
+            || (prevStatus == 'REQUESTED' && newStatus == 'CANCELLED')
+            || (prevStatus == 'DELIVERED' && newStatus == 'COMPLETED')
+            || (prevStatus in ['ACCEPTED', 'IN_FULFILLMENT', 'DELIVERED'] && newStatus == 'DISPUTED')
+          ))
+        || (isSeller && (
+            (prevStatus == newStatus)
+            || (prevStatus == 'REQUESTED' && newStatus in ['ACCEPTED', 'CANCELLED'])
+            || (prevStatus == 'ACCEPTED' && newStatus == 'IN_FULFILLMENT')
+            || (prevStatus == 'IN_FULFILLMENT' && newStatus == 'DELIVERED')
+            || (prevStatus in ['ACCEPTED', 'IN_FULFILLMENT', 'DELIVERED'] && newStatus == 'DISPUTED')
+          ));
+    }
+
+    function isValidChamaEntry(data) {
+      return hasRequiredFields([
+          'houseName', 'recordedByUid', 'entryType', 'amount',
+          'currency', 'usuryRate', 'reference', 'createdAt'
+        ])
+        && hasOnlyAllowedFields([
+          'houseName', 'recordedByUid', 'entryType', 'amount',
+          'currency', 'usuryRate', 'reference', 'note', 'createdAt'
+        ])
+        && isStringWithLength(data.houseName, 1, 100)
+        && isStringWithLength(data.recordedByUid, 1, 128)
+        && data.entryType in ['CONTRIBUTION', 'ADVANCE', 'REPAYMENT', 'BENEVOLENCE_GRANT']
+        && data.amount is number && data.amount > 0 && data.amount <= 100000000
+        && isStringWithLength(data.currency, 3, 8)
+        && data.usuryRate is number && data.usuryRate == 0
+        && isStringWithLength(data.reference, 1, 120)
+        && isValidOptionalString(data, 'note', 0, 500)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAuditEntry(data) {
+      return hasRequiredFields(['prevHash', 'entryHash', 'eventType', 'timestamp'])
+        && hasOnlyAllowedFields(['prevHash', 'entryHash', 'eventType', 'timestamp', 'actorHash', 'payloadHash'])
+        && isValidPrevHash(data.prevHash)
+        && isValidSha256Hex(data.entryHash)
+        && isStringWithLength(data.eventType, 1, 80)
+        && data.timestamp is timestamp
+        && (!('actorHash' in data) || isValidSha256Hex(data.actorHash))
+        && (!('payloadHash' in data) || isValidSha256Hex(data.payloadHash));
+    }
+
+    function isValidJwkKey(data, docId) {
+      return hasRequiredFields(['kid', 'kty', 'use', 'alg', 'status', 'createdAt', 'updatedAt'])
+        && hasOnlyAllowedFields(['kid', 'kty', 'crv', 'x', 'y', 'n', 'e', 'use', 'alg', 'status', 'createdAt', 'updatedAt'])
+        && isStringWithLength(data.kid, 1, 64)
+        && data.kid == docId
+        && data.kty in ['OKP', 'EC', 'RSA']
+        && isValidOptionalString(data, 'crv', 1, 20)
+        && isValidOptionalString(data, 'x', 1, 512)
+        && isValidOptionalString(data, 'y', 1, 512)
+        && isValidOptionalString(data, 'n', 1, 2048)
+        && isValidOptionalString(data, 'e', 1, 32)
+        && data.use == 'sig'
+        && data.alg in ['EdDSA', 'ES256', 'RS256']
+        && data.status in ['ACTIVE', 'ROTATED', 'REVOKED']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRevocation(data, docId) {
+      return hasRequiredFields(['certId', 'reason', 'revokedAt', 'revokedByUid', 'status', 'updatedAt'])
+        && hasOnlyAllowedFields(['certId', 'reason', 'revokedAt', 'revokedByUid', 'status', 'updatedAt'])
+        && isStringWithLength(data.certId, 1, 128)
+        && data.certId == docId
+        && isStringWithLength(data.reason, 1, 200)
+        && data.revokedAt is timestamp
+        && isStringWithLength(data.revokedByUid, 1, 128)
+        && data.status in ['REVOKED', 'REINSTATED']
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOfficeTicket(data) {
+      return hasRequiredFields(['visitorName', 'contactEmail', 'subject', 'message', 'status', 'createdAt', 'updatedAt'])
+        && hasOnlyAllowedFields([
+          'visitorName', 'contactEmail', 'subject', 'message',
+          'housePreference', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        ])
+        && isStringWithLength(data.visitorName, 1, 100)
+        && isValidEmail(data.contactEmail)
+        && isStringWithLength(data.subject, 1, 140)
+        && isStringWithLength(data.message, 10, 2000)
+        && isValidOptionalString(data, 'housePreference', 0, 100)
+        && data.status in ['OPEN', 'IN_REVIEW', 'RESOLVED', 'CLOSED']
+        && isValidOptionalString(data, 'adminNote', 0, 1000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStorehouseVoucher(data) {
+      return hasRequiredFields([
+          'recipientUid', 'issuedByUid', 'amount', 'currency',
+          'purpose', 'status', 'expiresAt', 'createdAt', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields([
+          'recipientUid', 'issuedByUid', 'amount', 'currency',
+          'purpose', 'status', 'expiresAt', 'createdAt', 'updatedAt'
+        ])
+        && isStringWithLength(data.recipientUid, 1, 128)
+        && isStringWithLength(data.issuedByUid, 1, 128)
+        && data.amount is number && data.amount > 0 && data.amount <= 1000000
+        && isStringWithLength(data.currency, 3, 8)
+        && isStringWithLength(data.purpose, 1, 300)
+        && data.status in ['ISSUED', 'REDEEMED', 'EXPIRED', 'VOIDED']
+        && data.expiresAt is timestamp
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSafeguardingCase(data) {
+      return hasRequiredFields([
+          'caseRef', 'reportedByUid', 'severity', 'status', 'summary', 'createdAt', 'updatedAt'
+        ])
+        && hasOnlyAllowedFields([
+          'caseRef', 'reportedByUid', 'severity', 'status', 'summary',
+          'assignedStewardUid', 'createdAt', 'updatedAt'
+        ])
+        && isStringWithLength(data.caseRef, 1, 64)
+        && isStringWithLength(data.reportedByUid, 1, 128)
+        && data.severity in ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']
+        && data.status in ['OPEN', 'INVESTIGATING', 'REFERRED', 'CLOSED']
+        && isStringWithLength(data.summary, 1, 2000)
+        && isValidOptionalString(data, 'assignedStewardUid', 1, 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Users: Private profile (Zone 1/2). No blanket authenticated reads.
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isStewardAdmin();
+
+      allow create: if isValidUser(request.resource.data)
+        && isRecent(request.resource.data.createdAt)
+        && request.resource.data.updatedAt == request.resource.data.createdAt
+        && (
+          (isOwner(uid)
+            && request.resource.data.role == 'MEMBER'
+            && request.resource.data.standing == 'ACTIVE'
+            && !('standingReason' in request.resource.data))
+          || isStewardAdmin()
+        );
+
+      allow update: if isValidUser(request.resource.data)
+        && areImmutableFieldsUnchanged(['createdAt'])
+        && (
+          (isOwner(uid)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'houseName', 'updatedAt'])
+            && request.resource.data.role == resource.data.role
+            && request.resource.data.standing == resource.data.standing)
+          || isStewardAdmin()
+        );
+
+      allow delete: if isStewardAdmin();
+    }
+
+    // Listings: Publicly readable ONLY when ACTIVE (Zone 3).
+    match /listings/{listingId} {
+      allow read: if resource.data.status == 'ACTIVE'
+        || isStewardAdmin()
+        || (isAuthenticated() && resource.data.ownerUid == request.auth.uid);
+
+      allow create: if isAuthenticated()
+        && isValidListing(request.resource.data)
+        && isRecent(request.resource.data.createdAt)
+        && request.resource.data.updatedAt == request.resource.data.createdAt
+        && (
+          isStewardAdmin()
+          || (request.resource.data.ownerUid == request.auth.uid
+            && request.resource.data.featured == false
+            && (request.resource.data.status in ['DRAFT', 'PENDING_REVIEW']
+              || (request.resource.data.status == 'ACTIVE' && isUserStandingActive(request.auth.uid))))
+        );
+
+      allow update: if isAuthenticated()
+        && isValidListing(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerUid', 'createdAt'])
+        && (
+          isStewardAdmin()
+          || (resource.data.ownerUid == request.auth.uid
+            && request.resource.data.featured == resource.data.featured
+            && !(resource.data.status in ['FLAGGED', 'REMOVED'])
+            && (request.resource.data.status in ['DRAFT', 'PENDING_REVIEW', 'PAUSED']
+              || (request.resource.data.status == 'ACTIVE' && isUserStandingActive(request.auth.uid))))
+        );
+
+      allow delete: if isStewardAdmin();
+    }
+
+    // Orders: Zone 2 — buyer, seller, and Steward Admin only.
+    match /orders/{orderId} {
+      allow read: if isStewardAdmin()
+        || (isAuthenticated()
+          && (resource.data.buyerUid == request.auth.uid
+            || resource.data.sellerUid == request.auth.uid));
+
+      allow create: if isAuthenticated()
+        && isValidOrder(request.resource.data)
+        && request.resource.data.buyerUid == request.auth.uid
+        && request.resource.data.buyerUid != request.resource.data.sellerUid
+        && request.resource.data.status == 'REQUESTED'
+        && isRecent(request.resource.data.createdAt)
+        && request.resource.data.updatedAt == request.resource.data.createdAt;
+
+      allow update: if isAuthenticated()
+        && isValidOrder(request.resource.data)
+        && areImmutableFieldsUnchanged([
+          'buyerUid', 'sellerUid', 'listingId', 'quantity', 'totalAmount', 'currency', 'createdAt'
+        ])
+        && isValidOrderTransition(
+          resource.data.status,
+          request.resource.data.status,
+          resource.data.buyerUid,
+          resource.data.sellerUid
+        );
+
+      allow delete: if false;
+    }
+
+    // Chama Entries: Zone 2 zero-usury ledger. Strictly immutable once created.
+    match /chama_entries/{entryId} {
+      allow read: if isStewardAdmin() || hasHouseClaim(resource.data.houseName);
+
+      allow create: if isAuthenticated()
+        && isValidChamaEntry(request.resource.data)
+        && request.resource.data.recordedByUid == request.auth.uid
+        && isRecent(request.resource.data.createdAt)
+        && (isStewardAdmin() || hasHouseClaim(request.resource.data.houseName));
+
+      allow update, delete: if false;
+    }
+
+    // Audit Chain: Append-only WORM hash log (zero raw PII). Strictly immutable.
+    match /audit_chain/{entryId} {
+      allow read: if isAuthenticated();
+
+      allow create: if isAuthenticated()
+        && isValidAuditEntry(request.resource.data)
+        && isRecent(request.resource.data.timestamp);
+
+      allow update, delete: if false;
+    }
+
+    // JWKS Keys: Public read for offline QR verification; Steward Admin write.
+    match /jwks_keys/{kid} {
+      allow read: if true;
+
+      allow create: if isStewardAdmin()
+        && isValidJwkKey(request.resource.data, kid)
+        && isRecent(request.resource.data.createdAt)
+        && request.resource.data.updatedAt == request.resource.data.createdAt;
+
+      allow update: if isStewardAdmin()
+        && isValidJwkKey(request.resource.data, kid)
+        && areImmutableFieldsUnchanged(['kid', 'createdAt']);
+
+      allow delete: if isStewardAdmin();
+    }
+
+    // Revocations: Public read for offline QR verification; Steward Admin write.
+    match /revocations/{certId} {
+      allow read: if true;
+
+      allow create: if isStewardAdmin()
+        && isValidRevocation(request.resource.data, certId)
+        && request.resource.data.revokedByUid == request.auth.uid
+        && isRecent(request.resource.data.revokedAt)
+        && request.resource.data.updatedAt == request.resource.data.revokedAt;
+
+      allow update: if isStewardAdmin()
+        && isValidRevocation(request.resource.data, certId)
+        && areImmutableFieldsUnchanged(['certId', 'revokedAt', 'revokedByUid']);
+
+      allow delete: if isStewardAdmin();
+    }
+
+    // Office Tickets: Public referral creation with strict validation; Steward Admin manages.
+    match /office_tickets/{ticketId} {
+      allow read: if isStewardAdmin();
+
+      allow create: if isValidOfficeTicket(request.resource.data)
+        && request.resource.data.status == 'OPEN'
+        && !('adminNote' in request.resource.data)
+        && isRecent(request.resource.data.createdAt)
+        && request.resource.data.updatedAt == request.resource.data.createdAt;
+
+      allow update: if isStewardAdmin()
+        && isValidOfficeTicket(request.resource.data)
+        && areImmutableFieldsUnchanged(['visitorName', 'contactEmail', 'subject', 'message', 'createdAt']);
+
+      allow delete: if isStewardAdmin();
+    }
+
+    // Storehouse Vouchers: Strictly private — Steward Admin manages; recipient reads own only.
+    match /storehouse_vouchers/{voucherId} {
+      allow read: if isStewardAdmin()
+        || (isAuthenticated() && resource.data.recipientUid == request.auth.uid);
+
+      allow create: if isStewardAdmin()
+        && isValidStorehouseVoucher(request.resource.data)
+        && request.resource.data.issuedByUid == request.auth.uid
+        && request.resource.data.status == 'ISSUED'
+        && isRecent(request.resource.data.createdAt)
+        && request.resource.data.updatedAt == request.resource.data.createdAt;
+
+      allow update: if isStewardAdmin()
+        && isValidStorehouseVoucher(request.resource.data)
+        && areImmutableFieldsUnchanged(['recipientUid', 'issuedByUid', 'amount', 'currency', 'createdAt']);
+
+      allow delete: if isStewardAdmin();
+    }
+
+    // Safeguarding Cases: Strictly private — Steward Admin ONLY.
+    match /safeguarding_cases/{caseId} {
+      allow read: if isStewardAdmin();
+
+      allow create: if isStewardAdmin()
+        && isValidSafeguardingCase(request.resource.data)
+        && request.resource.data.reportedByUid == request.auth.uid
+        && request.resource.data.status == 'OPEN'
+        && isRecent(request.resource.data.createdAt)
+        && request.resource.data.updatedAt == request.resource.data.createdAt;
+
+      allow update: if isStewardAdmin()
+        && isValidSafeguardingCase(request.resource.data)
+        && areImmutableFieldsUnchanged(['caseRef', 'reportedByUid', 'createdAt']);
+
+      allow delete: if isStewardAdmin();
+    }
+
+    // Default deny everything else (fail-closed).
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

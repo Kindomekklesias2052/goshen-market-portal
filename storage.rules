@@ -1,0 +1,30 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Public shop/product photos — readable by all, writable only by authenticated owners
+    match /shops/{ownerUid}/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.uid == ownerUid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    // Private compliance documents (licenses, permits, certificates) — owner + steward admin only
+    match /compliance_docs/{ownerUid}/{allPaths=**} {
+      allow read: if request.auth != null
+        && (request.auth.uid == ownerUid || request.auth.token.stewardAdmin == true);
+      allow write: if request.auth != null
+        && request.auth.uid == ownerUid
+        && request.resource.size < 10 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*')
+            || request.resource.contentType == 'application/pdf');
+    }
+
+    // Deny everything else by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
