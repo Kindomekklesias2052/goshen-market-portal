@@ -1268,11 +1268,10 @@ export function StewardshipAdminView({
                   Total Storehouse Reserve
                 </div>
                 <div className="mt-2 text-2xl font-extrabold text-[#13315c]">
-                  {formatMoney(4850 + storehouseImpactUsd, currency)}
+                  {formatMoney(storehouseImpactUsd, currency)}
                 </div>
                 <p className="mt-1 text-xs text-slate-500">
-                  Includes {formatMoney(storehouseImpactUsd, currency, true)} from {orders.length}{' '}
-                  recent portal Covenant Orders
+                  Live allocation from {orders.length} portal Covenant Orders
                 </p>
               </div>
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
@@ -1281,11 +1280,10 @@ export function StewardshipAdminView({
                   Physical Staples &amp; Care
                 </div>
                 <div className="mt-2 text-2xl font-extrabold text-[#13315c]">
-                  1,420 kg • 18 Families
+                  {orders.length} Orders • {houses.length} Houses
                 </div>
                 <p className="mt-1 text-xs text-slate-500">
-                  Heirloom grain, honey, oil &amp; emergency dry staples across {houses.length}{' '}
-                  Houses
+                  Live tracked storm-house dispatches across registered Houses
                 </p>
               </div>
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
@@ -1294,7 +1292,7 @@ export function StewardshipAdminView({
                   Shmita Debt-Relief Pool
                 </div>
                 <div className="mt-2 text-2xl font-extrabold text-[#13315c]">
-                  {formatMoney(1620, currency)}
+                  {formatMoney(0, currency)}
                 </div>
                 <p className="mt-1 text-xs text-slate-500">
                   Zero-interest benevolence &amp; widow/medical welfare allocation

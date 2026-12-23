@@ -1801,7 +1801,7 @@ export function App() {
             }}
             className="flex items-center gap-2.5 text-left"
           >
-            <img src="/favicon.svg" alt="Goshen Market" className="h-9 w-9 rounded-lg shadow-xs" />
+            <img src="/icon-192.png" alt="Goshen Market" className="h-9 w-9 rounded-lg shadow-xs" />
             <div>
               <div className="text-lg font-extrabold leading-none tracking-tight text-white">
                 GOSHEN<span className="text-[#f4d08a]">MARKET</span>

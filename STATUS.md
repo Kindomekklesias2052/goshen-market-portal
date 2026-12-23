@@ -2,16 +2,16 @@
 **Last Updated:** 2026-12-23
 
 ## Current Objective
-- **Live Web App** on Firebase Hosting (`https://goshen-market-portal.web.app`) + **Cloud Firestore (`eur3`)** + **Google Sign-In & Auto Drive Backup** + **Capacitor Android (`android/`)** + **GitHub Actions APK workflow** are all ready.
+- **All core milestones LIVE & GREEN:** Web App on Firebase Hosting, Cloud Firestore (`eur3`) with real-time sync, Google Sign-In & automatic encrypted Google Drive backup, and **green Android APK cloud build** on GitHub Actions!
 
 ## Recently Completed
-- `.github/workflows/build-android-apk.yml`: Added free GitHub Actions cloud build workflow (Node 22 + Java 21 + `npm run build` + `npx cap sync android` + `./gradlew assembleDebug`) uploading `goshen-market-debug-apk` artifact on every push to `main`/`master` or manual dispatch.
-- `.gitignore`: Added clean ignore rules for `node_modules`, `dist`, `.env`, and Android build caches.
-- `src/storage/firestoreSync.ts` & `src/App.tsx`: Real-time Firestore multi-device sync (`onSnapshot` for active listings & QR revocations + non-blocking writes).
-- `capacitor.config.ts` & `android/`: Native Android project generated and synced (`app.goshenmarket.portal`).
+- **Android APK Cloud Build PASSED** (`#2`, commit `57737e2`, `2m 13s`): GitHub Actions built and uploaded `goshen-market-debug-apk` artifact (`app-debug.apk`).
+- **Live Web App:** https://goshen-market-portal.web.app (Firebase Hosting + PWA offline precache).
+- **Cloud Firestore (`eur3`) + Rules + Live Sync:** Deployed fail-closed `firestore.rules` & `firestore.indexes.json` with real-time `onSnapshot` sync for active listings and QR revocations.
+- **Google Sign-In + Auto Encrypted Backup:** AES-256-GCM rolling snapshots + automatic Drive `appDataFolder` mirroring on sign-in.
 
 ## Open Issues / Blockers
-- No `.git` repository initialized yet in `C:\Users\LENOVO\.gemini\antigravity\scratch\goshen-portal`.
+- None.
 
 ## Next Exact Step
-- Initialize Git, connect/create a GitHub repository, and push so GitHub Actions builds your downloadable `goshen-market-debug-apk`.
+- Download and test `app-debug.apk` on an Android device, or prepare a signed Play Store release keystore + custom domain / Cloud Storage bucket when ready.

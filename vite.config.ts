@@ -9,22 +9,34 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', '.well-known/jwks.json', '.well-known/revocation-list.json'],
+      includeAssets: ['favicon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', '.well-known/jwks.json', '.well-known/revocation-list.json'],
       manifest: {
         name: 'Goshen Christian Commerce & Stewardship Portal',
-        short_name: 'Goshen Portal',
+        short_name: 'Goshen Market',
         description:
           'Local-first Christian commerce, Eight Pillars certification, offline Ed25519 QR verification, and Matthew 18 conciliation.',
-        theme_color: '#13315c',
-        background_color: '#f8f6f1',
+        theme_color: '#0b1f3b',
+        background_color: '#0b1f3b',
         display: 'standalone',
         start_url: '/',
         icons: [
           {
+            src: 'icon-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any maskable',
+          },
+          {
+            src: 'icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any maskable',
+          },
+          {
             src: 'favicon.svg',
             sizes: 'any',
             type: 'image/svg+xml',
-            purpose: 'any maskable',
+            purpose: 'any',
           },
         ],
       },
