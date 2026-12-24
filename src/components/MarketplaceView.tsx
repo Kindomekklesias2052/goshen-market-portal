@@ -1,22 +1,16 @@
 import { useState } from 'react';
 import {
   ArrowLeft,
-  ArrowRight,
-  Award,
   CheckCircle2,
   Eye,
   HandHeart,
-  Layers,
   Plus,
   QrCode,
   Repeat,
   Scale,
   ShieldCheck,
   ShoppingCart,
-  Sparkles,
   Star,
-  Truck,
-  Users,
 } from 'lucide-react';
 import {
   EIGHT_PILLARS,
@@ -84,8 +78,6 @@ export function MarketplaceView({
   workshops,
   visitSeed,
   currency,
-  lang,
-  activeChapterName,
   searchQuery,
   pillarFilter,
   activeShopFilter,
@@ -98,8 +90,6 @@ export function MarketplaceView({
   onAddListing,
   onVerifyToken,
   onOpenConciliation,
-  onStartSelling,
-  onReadDeclaration,
   onOpenRequestsHub,
   onOpenTalentsHub,
 }: MarketplaceViewProps) {
@@ -216,191 +206,56 @@ export function MarketplaceView({
   }
 
   return (
-    <div className="space-y-8">
-      {/* FLAGSHIP HERO SHOWCASE (Amazon / Jumia / Alibaba Grade) */}
-      {!queryLower && pillarFilter === 0 && categoryTab === 'ALL' && (
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b1f3b] via-[#13315c] to-[#1b4378] p-6 text-white shadow-lg sm:p-9">
-          <div className="grid items-center gap-8 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-7">
-              <div className="inline-flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#c8963e] px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-white shadow-xs">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  {lang.heroBadge}
-                </span>
-                <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#f4e6c8]">
-                  {activeChapterName} • {lang.tagline}
-                </span>
-              </div>
-
-              <h2 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
-                {lang.heroTitleStart}{' '}
-                <span className="text-[#f4d08a]">{lang.heroTitleHighlight}</span>
-              </h2>
-
-              <p className="max-w-2xl text-sm leading-relaxed text-slate-200 sm:text-base">
-                Every merchant and service provider on Goshen Market passes through{' '}
-                <strong className="text-white">
-                  Spiritual Legislation, Decrees &amp; Declarations
-                </strong>{' '}
-                and backs every order with statutory legal standards, higher Sons of God service
-                quality, offline-verifiable Ed25519 QR seals, and House bulk savings.
-              </p>
-
-              <div className="flex flex-wrap gap-3 pt-2">
-                <a
-                  href="#catalog-grid"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#c8963e] px-5 py-3 text-sm font-extrabold text-white shadow-md transition hover:bg-[#d6a34a]"
-                >
-                  {lang.exploreDeals}
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-                <button
-                  onClick={onStartSelling}
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-bold text-white backdrop-blur-xs transition hover:bg-white/20"
-                >
-                  <Award className="h-4 w-4 text-[#f4d08a]" />
-                  {lang.becomeSeller}
-                </button>
-                <button
-                  onClick={onReadDeclaration}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[#f4d08a]/50 px-4 py-3 text-sm font-bold text-[#f4e6c8] transition hover:bg-white/10"
-                >
-                  <ShieldCheck className="h-4 w-4 text-[#f4d08a]" />
-                  {lang.readDeclaration}
-                </button>
-              </div>
-            </div>
-
-            {/* Right 2x2 Visual Showcase Grid */}
-            <div className="grid grid-cols-2 gap-3 lg:col-span-5">
-              {[
-                {
-                  img: '/images/heirloom-grain.jpg',
-                  label: 'Organic & Non-GMO Food',
-                  tag: 'Pillar 4',
-                  pid: 4,
-                },
-                {
-                  img: '/images/offgrid-solar.jpg',
-                  label: 'Off-Grid Housing & Solar',
-                  tag: 'Pillar 2',
-                  pid: 2,
-                },
-                {
-                  img: '/images/divine-wellness.jpg',
-                  label: 'Pharmakeia-Free Wellness',
-                  tag: 'Pillar 3',
-                  pid: 3,
-                },
-                {
-                  img: '/images/bezalel-tech.jpg',
-                  label: 'Bezalel Tech & Education',
-                  tag: 'Pillars 5 & 8',
-                  pid: 8,
-                },
-              ].map((tile) => (
-                <button
-                  key={tile.label}
-                  onClick={() => onSetPillarFilter(tile.pid)}
-                  className="group relative overflow-hidden rounded-2xl border border-white/15 bg-[#0b1f3b] text-left shadow-md transition hover:scale-[1.02] hover:border-[#f4d08a]"
-                >
-                  <img
-                    src={tile.img}
-                    alt={tile.label}
-                    className="aspect-[4/3] w-full object-cover transition duration-300 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b1f3b]/90 via-[#0b1f3b]/25 to-transparent" />
-                  <div className="absolute bottom-2.5 left-2.5 right-2.5">
-                    <span className="inline-block rounded bg-[#c8963e] px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
-                      {tile.tag}
-                    </span>
-                    <div className="mt-0.5 text-xs font-bold leading-tight text-white">
-                      {tile.label}
-                    </div>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* 4-Column Buyer Confidence Strip */}
-          <div className="mt-7 grid gap-3 border-t border-white/15 pt-5 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                icon: Award,
-                title: 'Consecrated Sellers',
-                sub: '4-Step Spiritual Legislation & Decrees completed before listing',
-              },
-              {
-                icon: ShieldCheck,
-                title: 'Legal + Kingdom Guarantee',
-                sub: 'Statutory safety compliance + higher Sons of God service excellence',
-              },
-              {
-                icon: Layers,
-                title: 'Wholesale & Barter Tiers',
-                sub: 'Local House cooperative bulk pricing, P2P & commodity barter',
-              },
-              {
-                icon: Truck,
-                title: 'Sovereign Delivery & Matt 18',
-                sub: 'Vetted Christian couriers, QR seals & peaceful dispute protection',
-              },
-            ].map((b) => {
-              const Icon = b.icon;
-              return (
-                <div
-                  key={b.title}
-                  className="flex items-start gap-2.5 rounded-xl bg-white/8 p-3 backdrop-blur-xs"
-                >
-                  <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[#f4d08a]" />
-                  <div>
-                    <div className="text-xs font-bold text-white">{b.title}</div>
-                    <div className="mt-0.5 text-[11px] leading-snug text-slate-300">{b.sub}</div>
-                  </div>
+    <div className="space-y-5">
+      {/* CLEAN ONE-TAP VISUAL CATEGORY TILES (Pictures First, Zero Clutter) */}
+      {!queryLower && !activeShopFilter && (
+        <section aria-label="Browse categories" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+          {[
+            {
+              img: '/images/heirloom-grain.jpg',
+              label: 'Food & Grain',
+              pid: 4,
+            },
+            {
+              img: '/images/offgrid-solar.jpg',
+              label: 'Solar & Housing',
+              pid: 2,
+            },
+            {
+              img: '/images/divine-wellness.jpg',
+              label: 'Wellness',
+              pid: 3,
+            },
+            {
+              img: '/images/bezalel-tech.jpg',
+              label: 'Tech & Edu',
+              pid: 8,
+            },
+          ].map((tile) => {
+            const selected = pillarFilter === tile.pid;
+            return (
+              <button
+                key={tile.label}
+                type="button"
+                onClick={() => onSetPillarFilter(selected ? 0 : tile.pid)}
+                className={`group relative overflow-hidden rounded-2xl border-2 text-left shadow-sm transition hover:scale-[1.01] ${
+                  selected ? 'border-[#c8963e] ring-2 ring-[#c8963e]/40' : 'border-transparent'
+                }`}
+              >
+                <img
+                  src={tile.img}
+                  alt={tile.label}
+                  className="aspect-[16/10] w-full object-cover transition duration-300 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0b1f3b]/85 via-[#0b1f3b]/15 to-transparent" />
+                <div className="absolute bottom-2 left-2.5 right-2.5 text-xs font-extrabold text-white sm:text-sm">
+                  {tile.label}
                 </div>
-              );
-            })}
-          </div>
+              </button>
+            );
+          })}
         </section>
       )}
-
-      {/* NON-SENSITIVE COVENANT COMMERCE STRIP (Joseph Storehouse figures remain private in Steward Admin) */}
-      <section className="grid gap-3 rounded-2xl border border-[#c8963e]/30 bg-gradient-to-r from-[#0b1f3b] via-[#13315c] to-[#1a3f73] p-4 text-white shadow-sm sm:grid-cols-3">
-        <div className="flex items-center gap-3 rounded-xl bg-white/8 px-3.5 py-2.5">
-          <ShieldCheck className="h-6 w-6 shrink-0 text-[#f4d08a]" />
-          <div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#f4d08a]">
-              Dual Quality Guarantee
-            </div>
-            <div className="text-sm font-extrabold text-white">
-              Legal Compliance + Sons of God Standard
-            </div>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 rounded-xl bg-white/8 px-3.5 py-2.5">
-          <Users className="h-6 w-6 shrink-0 text-[#f4d08a]" />
-          <div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#f4d08a]">
-              Community &amp; Stewardship
-            </div>
-            <div className="text-sm font-extrabold text-white">
-              Ekklesias • Welfare • Table Banking
-            </div>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 rounded-xl bg-white/8 px-3.5 py-2.5">
-          <Repeat className="h-6 w-6 shrink-0 text-[#f4d08a]" />
-          <div>
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#f4d08a]">
-              Debt-Free Trade &amp; Barter
-            </div>
-            <div className="text-sm font-extrabold text-white">
-              100% Non-Custodial • Private Storehouse
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* BRANDED SELLER STOREFRONT HEADER (When Visiting a Specific Shop) */}
       {activeShopEntry && (
@@ -481,30 +336,6 @@ export function MarketplaceView({
         onSelectShop={onSetActiveShopFilter}
         onInspectListing={(item) => setSelectedListing(item)}
       />
-
-      {/* REQUESTS, VIEWS & MEMBER REFERRALS PLACEHOLDER BANNER */}
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-[#c8963e]/40 bg-gradient-to-r from-[#fbf8f1] to-white p-5 shadow-xs sm:flex-row sm:items-center">
-        <div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-bold text-sky-900">
-            Requests, Reviews &amp; Member Referrals
-          </span>
-          <h3 className="mt-1.5 text-base font-extrabold text-[#13315c] sm:text-lg">
-            Need a Specific Item, Trusted Referral, or Buyer View?
-          </h3>
-          <p className="mt-0.5 text-xs text-slate-600">
-            Ask where to source products or services from Goshen members. Public visitors can view
-            questions and contact the <strong>Goshen Market Office</strong> for referrals, while{' '}
-            <strong>Registered Members</strong> answer outright.
-          </p>
-        </div>
-        <button
-          onClick={onOpenRequestsHub}
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#13315c] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#1b4378]"
-        >
-          Open Requests &amp; Referrals Hub
-          <ArrowRight className="h-4 w-4 text-[#f4d08a]" />
-        </button>
-      </section>
 
       {/* Quick Post Offer / Buying Request (RFQ) Drawer */}
       {showRfqForm && (

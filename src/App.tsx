@@ -5,7 +5,6 @@ import {
   BookOpenCheck,
   Briefcase,
   Coins,
-  Globe2,
   GraduationCap,
   Home,
   Landmark,
@@ -1722,6 +1721,58 @@ export function App() {
               </div>
 
               <div className="flex-1 overflow-y-auto px-3 py-3">
+                {/* Account */}
+                <div className="mb-4 border-b border-white/10 pb-3">
+                  {firebaseUser ? (
+                    <div className="space-y-2 rounded-xl bg-white/8 p-2.5">
+                      <div className="flex items-center gap-2">
+                        {firebaseUser.photoURL ? (
+                          <img
+                            src={firebaseUser.photoURL}
+                            alt=""
+                            className="h-8 w-8 rounded-full border border-[#f4d08a]/50"
+                          />
+                        ) : (
+                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#c8963e] text-xs font-extrabold text-white">
+                            {(firebaseUser.email ?? 'U')[0].toUpperCase()}
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-xs font-bold text-white">
+                            {firebaseUser.displayName ?? 'Member'}
+                          </div>
+                          <div className="truncate text-[10px] text-slate-300">
+                            {firebaseUser.email}
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void handleGoogleSignOut();
+                        }}
+                        className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 text-[11px] font-bold text-slate-200 hover:bg-white/20"
+                      >
+                        <LogOut className="h-3.5 w-3.5" />
+                        Sign Out
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void handleGoogleSignIn();
+                        setNavDrawerOpen(false);
+                      }}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-3 py-2.5 text-xs font-extrabold text-[#13315c] shadow-xs hover:bg-slate-100"
+                    >
+                      <LogIn className="h-4 w-4 text-[#c8963e]" />
+                      Sign in with Google
+                    </button>
+                  )}
+                </div>
+
+                {/* Page Navigators */}
                 {navGroups.map((group) => (
                   <div key={group.heading} className="mb-4">
                     <div className="px-2.5 pb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#f4d08a]">
@@ -1757,327 +1808,186 @@ export function App() {
                     </div>
                   </div>
                 ))}
-              </div>
 
-              <div className="border-t border-white/10 p-3 text-xs">
-                {firebaseUser ? (
-                  <div className="space-y-2 rounded-xl bg-white/5 p-2.5">
-                    <div className="flex items-center gap-2">
-                      {firebaseUser.photoURL ? (
-                        <img
-                          src={firebaseUser.photoURL}
-                          alt=""
-                          className="h-7 w-7 rounded-full border border-[#f4d08a]/50"
-                        />
-                      ) : (
-                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#c8963e] text-xs font-extrabold text-white">
-                          {(firebaseUser.email ?? 'U')[0].toUpperCase()}
-                        </div>
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate font-bold text-white">
-                          {firebaseUser.displayName ?? 'Signed-in Member'}
-                        </div>
-                        <div className="truncate text-[10px] text-slate-300">
-                          {firebaseUser.email}
-                        </div>
+                {/* Settings & Preferences (moved cleanly out of the home face) */}
+                <div className="mt-2 space-y-2.5 border-t border-white/10 pt-3">
+                  <div className="px-2.5 text-[10px] font-extrabold uppercase tracking-wider text-[#f4d08a]">
+                    Preferences
+                  </div>
+
+                  {/* Theme Picker */}
+                  <div className="px-1">
+                    <button
+                      type="button"
+                      onClick={() => setThemeMenuOpen((o) => !o)}
+                      className="flex w-full items-center justify-between rounded-xl bg-white/10 px-3 py-2 text-xs font-bold text-white hover:bg-white/15"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <Palette className="h-3.5 w-3.5 text-[#f4d08a]" />
+                        {THEME_OPTIONS.find((t) => t.id === theme)?.name ?? 'Theme'}
+                      </span>
+                      <span className="text-[10px] text-slate-300">{themeMenuOpen ? '▲' : '▼'}</span>
+                    </button>
+                    {themeMenuOpen && (
+                      <div className="mt-1.5 space-y-1 rounded-xl bg-[#08162b] p-2">
+                        {THEME_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => {
+                              setTheme(opt.id);
+                              setThemeMenuOpen(false);
+                            }}
+                            className={`flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-[11px] transition ${
+                              theme === opt.id
+                                ? 'bg-[#c8963e]/25 font-extrabold text-white ring-1 ring-[#c8963e]'
+                                : 'text-slate-200 hover:bg-white/10'
+                            }`}
+                          >
+                            <span className="truncate">{opt.name}</span>
+                            <span className="flex shrink-0 items-center gap-0.5">
+                              {opt.swatches.map((hex, i) => (
+                                <span
+                                  key={i}
+                                  className="h-2.5 w-2.5 rounded-full ring-1 ring-white/20"
+                                  style={{ backgroundColor: hex }}
+                                />
+                              ))}
+                            </span>
+                          </button>
+                        ))}
                       </div>
+                    )}
+                  </div>
+
+                  {/* Chapter, Language & Currency */}
+                  <div className="grid gap-1.5 px-1">
+                    <select
+                      value={chapterId}
+                      onChange={(e) => setChapterId(e.target.value)}
+                      aria-label="Select regional Goshen chapter"
+                      className="w-full rounded-xl bg-white/10 px-3 py-2 text-xs font-bold text-[#f4d08a] focus:outline-none"
+                    >
+                      {REGIONAL_CHAPTERS.map((ch) => (
+                        <option key={ch.id} value={ch.id} className="text-slate-900">
+                          {ch.name}
+                        </option>
+                      ))}
+                    </select>
+
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <select
+                        value={language}
+                        onChange={(e) => setLanguage(e.target.value as LanguageCode)}
+                        aria-label="Select language"
+                        className="w-full rounded-xl bg-white/10 px-2.5 py-2 text-xs font-bold text-white focus:outline-none"
+                      >
+                        {LANGUAGE_LIST.map((lp) => (
+                          <option key={lp.code} value={lp.code} className="text-slate-900">
+                            {lp.label}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        value={currency}
+                        onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
+                        aria-label="Select display currency"
+                        className="w-full rounded-xl bg-white/10 px-2.5 py-2 text-xs font-bold text-white focus:outline-none"
+                      >
+                        {CURRENCY_LIST.map((c) => (
+                          <option key={c.code} value={c.code} className="text-slate-900">
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
                     </div>
+                  </div>
+
+                  {/* Auto-Backup, Phone Preview & Connection Status */}
+                  <div className="space-y-1.5 px-1 pb-2">
                     <button
                       type="button"
                       onClick={() => {
-                        void handleGoogleSignOut();
+                        setBackupModalOpen(true);
+                        setNavDrawerOpen(false);
                       }}
-                      className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 text-[11px] font-bold text-slate-200 hover:bg-white/20"
+                      className="flex w-full items-center justify-between rounded-xl bg-emerald-500/15 px-3 py-2 text-[11px] font-bold text-emerald-200 hover:bg-emerald-500/25"
                     >
-                      <LogOut className="h-3.5 w-3.5" />
-                      Sign Out
+                      <span className="inline-flex items-center gap-1.5">
+                        <ShieldCheck className="h-3.5 w-3.5" />
+                        {backupStatus === 'SAVING'
+                          ? 'Auto-Saving…'
+                          : backupStatus === 'ERROR'
+                            ? 'Backup Alert'
+                            : 'Auto-Backup: On'}
+                      </span>
+                      <span className="text-[10px] opacity-80">Manage</span>
                     </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPhonePreviewMode((p) => !p);
+                        setNavDrawerOpen(false);
+                      }}
+                      className="hidden w-full items-center justify-between rounded-xl bg-white/10 px-3 py-2 text-[11px] font-bold text-slate-200 hover:bg-white/20 md:flex"
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        {phonePreviewMode ? (
+                          <Monitor className="h-3.5 w-3.5 text-[#f4d08a]" />
+                        ) : (
+                          <Smartphone className="h-3.5 w-3.5 text-[#f4d08a]" />
+                        )}
+                        {phonePreviewMode ? 'Switch to Desktop View' : 'Switch to Phone View'}
+                      </span>
+                    </button>
+
+                    <div
+                      className={`flex items-center gap-1.5 px-2.5 pt-1 text-[11px] font-semibold ${
+                        isOnline ? 'text-emerald-300' : 'text-amber-300'
+                      }`}
+                    >
+                      {isOnline ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
+                      {isOnline ? 'Online • Local-First Ready' : 'Offline Mode'}
+                    </div>
                   </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void handleGoogleSignIn();
-                      setNavDrawerOpen(false);
-                    }}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-3 py-2 font-extrabold text-[#13315c] shadow-xs hover:bg-slate-100"
-                  >
-                    <LogIn className="h-4 w-4 text-[#c8963e]" />
-                    Sign in with Google
-                  </button>
-                )}
+                </div>
               </div>
             </aside>
           </div>
         )}
 
-      {/* TOP UTILITY BAR */}
-      <div className="bg-[#08162b] text-[11px] text-slate-300">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-1 font-semibold text-[#f4d08a]">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Zero Behavioral Tracking (Bezalel Pillar 8)
-            </span>
-            <span className="hidden text-slate-400 md:inline">•</span>
-            <span className="hidden md:inline">
-              Believers First, Serving All Humanity &amp; Creation
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Visual 6-Theme Swatch Picker (Saved Per User) */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setThemeMenuOpen((o) => !o)}
-                className="inline-flex items-center gap-1.5 rounded bg-[#13315c] px-2 py-0.5 text-[11px] font-bold text-white hover:bg-[#1b4378]"
-              >
-                <Palette className="h-3.5 w-3.5 text-[#f4d08a]" />
-                <span>
-                  {THEME_OPTIONS.find((t) => t.id === theme)?.name ?? 'Themes'}
-                </span>
-              </button>
-
-              {themeMenuOpen && (
-                <div className="absolute left-0 top-7 z-50 w-72 rounded-2xl border border-slate-200 bg-white p-2.5 text-slate-800 shadow-2xl sm:left-auto sm:right-0">
-                  <div className="px-2 pb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
-                    Choose Your Theme (7 Rainbow Colors)
-                  </div>
-                  <div className="mx-2 mb-2 flex h-1.5 overflow-hidden rounded-full">
-                    {THEME_OPTIONS.map((opt) => (
-                      <span
-                        key={opt.id}
-                        className="flex-1"
-                        style={{ backgroundColor: opt.behindTheScenes.spectrumHex }}
-                      />
-                    ))}
-                  </div>
-                  <div className="space-y-1">
-                    {THEME_OPTIONS.map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => {
-                          setTheme(opt.id);
-                          setThemeMenuOpen(false);
-                        }}
-                        className={`flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs transition ${
-                          theme === opt.id
-                            ? 'bg-amber-50 font-extrabold ring-1 ring-[#c8963e]'
-                            : 'hover:bg-slate-100'
-                        }`}
-                      >
-                        <div>
-                          <div className="font-bold text-slate-900">{opt.name}</div>
-                          <div className="text-[10px] text-slate-500">{opt.subtitle}</div>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-1">
-                          {opt.swatches.map((hex, i) => (
-                            <span
-                              key={i}
-                              className="h-3.5 w-3.5 rounded-full ring-1 ring-black/15"
-                              style={{ backgroundColor: hex }}
-                            />
-                          ))}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Regional Chapter Switcher */}
-            <select
-              value={chapterId}
-              onChange={(e) => setChapterId(e.target.value)}
-              aria-label="Select regional Goshen chapter"
-              className="rounded bg-[#13315c] px-1.5 py-0.5 text-[11px] font-bold text-[#f4d08a] focus:outline-none"
-            >
-              {REGIONAL_CHAPTERS.map((ch) => (
-                <option key={ch.id} value={ch.id} className="text-white">
-                  {ch.name}
-                </option>
-              ))}
-            </select>
-
-            {/* Multi-Language Switcher (100% Local Zero-Tracker i18n) */}
-            <select
-              value={language}
-              onChange={(e) => setLanguage(e.target.value as LanguageCode)}
-              aria-label="Select language"
-              className="rounded bg-[#13315c] px-1.5 py-0.5 text-[11px] font-bold text-white focus:outline-none"
-            >
-              {LANGUAGE_LIST.map((lp) => (
-                <option key={lp.code} value={lp.code}>
-                  {lp.label}
-                </option>
-              ))}
-            </select>
-
-            {/* Multi-Currency Switcher */}
-            <label className="inline-flex items-center gap-1 font-semibold text-slate-200">
-              <Globe2 className="h-3.5 w-3.5 text-[#f4d08a]" />
-              <select
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
-                aria-label="Select display currency"
-                className="rounded bg-[#13315c] px-1.5 py-0.5 text-[11px] font-bold text-white focus:outline-none"
-              >
-                {CURRENCY_LIST.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <button
-              type="button"
-              onClick={() => setBackupModalOpen(true)}
-              title="Automatic AES-256-GCM encrypted backups run silently in the background. Click to view history or restore."
-              className={`hidden items-center gap-1 rounded px-2 py-0.5 font-semibold transition sm:inline-flex ${
-                backupStatus === 'ERROR'
-                  ? 'bg-rose-600/80 text-white hover:bg-rose-600'
-                  : backupStatus === 'SAVING'
-                    ? 'bg-amber-500/30 text-[#f4d08a] hover:bg-amber-500/40'
-                    : 'bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30'
-              }`}
-            >
-              <ShieldCheck className="h-3 w-3" />
-              {backupStatus === 'SAVING'
-                ? 'Auto-Saving…'
-                : backupStatus === 'ERROR'
-                  ? 'Backup Alert'
-                  : 'Auto-Backup: On'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setPhonePreviewMode((p) => !p)}
-              title={
-                phonePreviewMode
-                  ? 'Switch back to full Desktop view'
-                  : 'Preview app inside a Phone frame'
-              }
-              className={`hidden items-center gap-1 rounded px-2 py-0.5 font-bold transition md:inline-flex ${
-                phonePreviewMode
-                  ? 'bg-[#c8963e] text-white'
-                  : 'bg-white/10 text-slate-200 hover:bg-white/20'
-              }`}
-            >
-              {phonePreviewMode ? (
-                <>
-                  <Monitor className="h-3 w-3" />
-                  Desktop View
-                </>
-              ) : (
-                <>
-                  <Smartphone className="h-3 w-3 text-[#f4d08a]" />
-                  Phone View
-                </>
-              )}
-            </button>
-
-            {firebaseUser ? (
-              <div className="inline-flex items-center gap-1.5 rounded bg-white/10 px-2 py-0.5 text-[11px]">
-                {firebaseUser.photoURL && (
-                  <img
-                    src={firebaseUser.photoURL}
-                    alt=""
-                    className="h-4 w-4 rounded-full"
-                  />
-                )}
-                <span className="max-w-[130px] truncate font-semibold text-white">
-                  {firebaseUser.email}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    void handleGoogleSignOut();
-                  }}
-                  title="Sign out"
-                  className="rounded p-0.5 text-slate-300 hover:bg-white/15 hover:text-white"
-                >
-                  <LogOut className="h-3 w-3" />
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  void handleGoogleSignIn();
-                }}
-                className="inline-flex items-center gap-1 rounded bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#13315c] transition hover:bg-slate-100"
-              >
-                <LogIn className="h-3 w-3 text-[#c8963e]" />
-                Sign in with Google
-              </button>
-            )}
-
-            <button
-              onClick={() => navigateToTab('admin')}
-              title="Private Stewardship Admin & Joseph Storehouse"
-              className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-bold transition ${
-                activeTab === 'admin'
-                  ? 'bg-[#c8963e] text-white'
-                  : 'bg-white/10 text-[#f4d08a] hover:bg-white/20'
-              }`}
-            >
-              <Lock className="h-3 w-3" />
-              Steward Admin
-            </button>
-
-            <span
-              className={`inline-flex items-center gap-1 font-semibold ${
-                isOnline ? 'text-emerald-300' : 'text-amber-300'
-              }`}
-            >
-              {isOnline ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
-              {isOnline ? 'Local-First Ready' : 'Offline Mode'}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* FLAGSHIP COMMERCE HEADER */}
+      {/* SINGLE ULTRA-CLEAN FLAGSHIP HEADER */}
       <header className="sticky top-0 z-30 bg-[#13315c] text-white shadow-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-7xl items-center gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-4">
           {/* Left Navigation Menu Toggle */}
           <button
             type="button"
             onClick={() => setNavDrawerOpen(true)}
             aria-label="Open navigation menu"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-xs font-extrabold text-white transition hover:bg-white/20"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white/10 p-2 text-xs font-extrabold text-white transition hover:bg-white/20 sm:px-3"
           >
             <Menu className="h-5 w-5 text-[#f4d08a]" />
             <span className="hidden sm:inline">Menu</span>
           </button>
 
-          {/* Brand Logo */}
+          {/* Compact Brand Logo */}
           <button
             onClick={() => {
               navigateToTab('marketplace');
               setPillarFilter(0);
               setActiveShopFilter(null);
             }}
-            className="flex items-center gap-2.5 text-left"
+            className="flex shrink-0 items-center gap-2 text-left"
           >
-            <img src="/icon-192.png" alt="Goshen Market" className="h-9 w-9 rounded-lg shadow-xs" />
-            <div>
-              <div className="text-lg font-extrabold leading-none tracking-tight text-white">
-                GOSHEN<span className="text-[#f4d08a]">MARKET</span>
-              </div>
-              <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-slate-300">
-                Consecrated Commerce
-              </div>
+            <img src="/icon-192.png" alt="Goshen Market" className="h-8 w-8 rounded-lg shadow-xs" />
+            <div className="hidden text-base font-extrabold leading-none tracking-tight text-white md:block">
+              GOSHEN<span className="text-[#f4d08a]">MARKET</span>
             </div>
           </button>
 
-          {/* Deliver-To Local House Selector */}
-          <div className="hidden items-center gap-1.5 rounded-xl bg-white/8 px-2.5 py-1.5 lg:flex">
+          {/* Deliver-To Local House Selector (Desktop only) */}
+          <div className="hidden items-center gap-1.5 rounded-xl bg-white/8 px-2.5 py-1.5 xl:flex">
             <MapPin className="h-4 w-4 text-[#f4d08a]" />
             <div className="leading-tight">
               <div className="text-[10px] text-slate-300">Deliver to House</div>
@@ -2101,7 +2011,7 @@ export function App() {
               e.preventDefault();
               setActiveTab('marketplace');
             }}
-            className="flex min-w-[240px] flex-1 overflow-hidden rounded-xl bg-white shadow-xs ring-2 ring-transparent focus-within:ring-[#c8963e]"
+            className="flex min-w-0 flex-1 overflow-hidden rounded-xl bg-white shadow-xs ring-2 ring-transparent focus-within:ring-[#c8963e]"
           >
             <select
               value={pillarFilter}
@@ -2110,7 +2020,7 @@ export function App() {
                 setActiveTab('marketplace');
               }}
               aria-label="Filter by Goshen Pillar"
-              className="hidden shrink-0 whitespace-nowrap border-r border-slate-200 bg-slate-100 px-3 text-xs font-bold text-[#13315c] focus:outline-none sm:block"
+              className="hidden shrink-0 whitespace-nowrap border-r border-slate-200 bg-slate-100 px-3 text-xs font-bold text-[#13315c] focus:outline-none md:block"
             >
               <option value={0}>All Pillars</option>
               {EIGHT_PILLARS.map((p) => (
@@ -2127,42 +2037,28 @@ export function App() {
                 if (activeTab !== 'marketplace') setActiveTab('marketplace');
               }}
               placeholder={lang.searchPlaceholder}
-              className="w-full px-3.5 py-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none sm:text-sm"
+              className="w-full min-w-0 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none sm:text-sm"
             />
             <button
               type="submit"
               aria-label="Search marketplace"
-              className="bg-[#c8963e] px-4 text-white transition hover:bg-[#b08030]"
+              className="shrink-0 bg-[#c8963e] px-3 text-white transition hover:bg-[#b08030] sm:px-4"
             >
               <Search className="h-4 w-4" />
             </button>
           </form>
 
-          {/* Right Quick Actions & Basket */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setActiveTab('legislation')}
-              className={`hidden items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition md:inline-flex ${
-                activeTab === 'legislation'
-                  ? 'bg-[#c8963e] text-white'
-                  : 'bg-white/10 text-[#f4e6c8] hover:bg-white/20'
-              }`}
-            >
-              <Award className="h-4 w-4" />
-              Sell on Goshen
-            </button>
-
-            <button
-              onClick={() => setCartOpen(true)}
-              className="relative inline-flex items-center gap-2 rounded-xl bg-[#c8963e] px-3.5 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#d6a34a]"
-            >
-              <ShoppingCart className="h-4 w-4" />
-              <span className="hidden sm:inline">Basket</span>
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0b1f3b] px-1.5 text-[11px] font-extrabold text-[#f4d08a]">
-                {cartCount}
-              </span>
-            </button>
-          </div>
+          {/* Basket Button */}
+          <button
+            onClick={() => setCartOpen(true)}
+            aria-label="Open basket"
+            className="relative inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#c8963e] px-3 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-[#d6a34a]"
+          >
+            <ShoppingCart className="h-4 w-4" />
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0b1f3b] px-1.5 text-[11px] font-extrabold text-[#f4d08a]">
+              {cartCount}
+            </span>
+          </button>
         </div>
       </header>
 
