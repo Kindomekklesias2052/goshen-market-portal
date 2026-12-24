@@ -10,8 +10,12 @@ import {
   Home,
   Landmark,
   Lock,
+  LogIn,
+  LogOut,
   MapPin,
+  Menu,
   MessageSquarePlus,
+  Monitor,
   Palette,
   QrCode,
   Scale,
@@ -19,11 +23,13 @@ import {
   Search,
   ShieldCheck,
   ShoppingCart,
+  Smartphone,
   Sprout,
   Store,
   Truck,
   Wifi,
   WifiOff,
+  X,
 } from 'lucide-react';
 import {
   loadGoshenState,
@@ -231,6 +237,8 @@ export function App() {
     }
   });
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const [navDrawerOpen, setNavDrawerOpen] = useState(false);
+  const [phonePreviewMode, setPhonePreviewMode] = useState(false);
   const [visitSeed] = useState<number>(() => {
     try {
       const next = Number(localStorage.getItem('goshen-visit-seed') || '0') + 1;
@@ -1616,12 +1624,194 @@ export function App() {
     });
   }
 
+  const navigateToTab = (tab: TabId) => {
+    setActiveTab(tab);
+    setNavDrawerOpen(false);
+  };
+
+  const navGroups: Array<{
+    heading: string;
+    items: Array<{ id: TabId; label: string; icon: typeof Store; badge?: string }>;
+  }> = [
+    {
+      heading: 'Marketplace',
+      items: [
+        { id: 'marketplace', label: lang.nav.marketplace, icon: Store },
+        { id: 'shop-cockpit', label: lang.nav.shopCockpit, icon: Store },
+        { id: 'member-barter', label: lang.nav.memberBarter, icon: ArrowLeftRight },
+        { id: 'harvest-events', label: lang.nav.harvestEvents, icon: Sprout },
+      ],
+    },
+    {
+      heading: 'Community & Governance',
+      items: [
+        { id: 'requests', label: lang.nav.requests, icon: MessageSquarePlus },
+        { id: 'talents', label: lang.nav.talents, icon: Briefcase },
+        { id: 'houses', label: lang.nav.houses, icon: Home },
+        { id: 'academy', label: lang.nav.academy, icon: GraduationCap },
+        { id: 'declaration', label: lang.nav.declaration, icon: ScrollText },
+        { id: 'legislation', label: lang.nav.legislation, icon: Award },
+        { id: 'qr-trust', label: lang.nav.qrTrust, icon: QrCode },
+        { id: 'standards', label: lang.nav.standards, icon: BookOpenCheck },
+        { id: 'governance', label: lang.nav.governance, icon: Scale },
+      ],
+    },
+    {
+      heading: 'Operations',
+      items: [
+        { id: 'chama-ledger', label: lang.nav.chamaLedger, icon: Landmark },
+        { id: 'courier-hub', label: lang.nav.courierHub, icon: Truck },
+        { id: 'plans-receipts', label: lang.nav.plansReceipts, icon: Coins },
+      ],
+    },
+    {
+      heading: 'Administration',
+      items: [{ id: 'admin', label: 'Steward Admin', icon: Lock, badge: 'Owner' }],
+    },
+  ];
+
   const publicActiveListings = state
     ? state.listings.filter((l) => isMerchantPubliclyActive(l.merchantName, adminLedger))
     : [];
 
   return (
-    <div className="min-h-screen bg-[#f4f2ec] text-[#14213d]">
+    <div className={phonePreviewMode ? 'min-h-screen bg-slate-900 px-3 py-6' : 'min-h-screen bg-[#f4f2ec] text-[#14213d]'}>
+      <div
+        className={
+          phonePreviewMode
+            ? 'relative mx-auto max-w-[412px] overflow-x-hidden rounded-[36px] border-[8px] border-slate-950 bg-[#f4f2ec] text-[#14213d] shadow-2xl'
+            : 'min-h-screen bg-[#f4f2ec] text-[#14213d]'
+        }
+      >
+        {/* LEFT POP-OUT NAVIGATION DRAWER */}
+        {navDrawerOpen && (
+          <div className="fixed inset-0 z-50 flex">
+            <div
+              className="fixed inset-0 bg-[#08162b]/60 backdrop-blur-[1px]"
+              onClick={() => setNavDrawerOpen(false)}
+              aria-hidden="true"
+            />
+            <aside
+              aria-label="Goshen portal navigation"
+              className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col bg-[#0b1f3b] text-white shadow-2xl"
+            >
+              <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
+                <div className="flex items-center gap-2.5">
+                  <img
+                    src="/icon-192.png"
+                    alt="Goshen Market"
+                    className="h-8 w-8 rounded-lg shadow-xs"
+                  />
+                  <div>
+                    <div className="text-sm font-extrabold leading-none tracking-tight text-white">
+                      GOSHEN<span className="text-[#f4d08a]">MARKET</span>
+                    </div>
+                    <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-slate-300">
+                      Portal Navigator
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setNavDrawerOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto px-3 py-3">
+                {navGroups.map((group) => (
+                  <div key={group.heading} className="mb-4">
+                    <div className="px-2.5 pb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#f4d08a]">
+                      {group.heading}
+                    </div>
+                    <div className="space-y-0.5">
+                      {group.items.map((item) => {
+                        const Icon = item.icon;
+                        const active = activeTab === item.id;
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => navigateToTab(item.id)}
+                            className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-bold transition ${
+                              active
+                                ? 'bg-[#c8963e] text-white shadow-xs'
+                                : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2.5">
+                              <Icon className="h-4 w-4 shrink-0" />
+                              <span>{item.label}</span>
+                            </span>
+                            {item.badge && (
+                              <span className="rounded bg-white/15 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-[#f4d08a]">
+                                {item.badge}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="border-t border-white/10 p-3 text-xs">
+                {firebaseUser ? (
+                  <div className="space-y-2 rounded-xl bg-white/5 p-2.5">
+                    <div className="flex items-center gap-2">
+                      {firebaseUser.photoURL ? (
+                        <img
+                          src={firebaseUser.photoURL}
+                          alt=""
+                          className="h-7 w-7 rounded-full border border-[#f4d08a]/50"
+                        />
+                      ) : (
+                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#c8963e] text-xs font-extrabold text-white">
+                          {(firebaseUser.email ?? 'U')[0].toUpperCase()}
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate font-bold text-white">
+                          {firebaseUser.displayName ?? 'Signed-in Member'}
+                        </div>
+                        <div className="truncate text-[10px] text-slate-300">
+                          {firebaseUser.email}
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void handleGoogleSignOut();
+                      }}
+                      className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 text-[11px] font-bold text-slate-200 hover:bg-white/20"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      Sign Out
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void handleGoogleSignIn();
+                      setNavDrawerOpen(false);
+                    }}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-3 py-2 font-extrabold text-[#13315c] shadow-xs hover:bg-slate-100"
+                  >
+                    <LogIn className="h-4 w-4 text-[#c8963e]" />
+                    Sign in with Google
+                  </button>
+                )}
+              </div>
+            </aside>
+          </div>
+        )}
+
       {/* TOP UTILITY BAR */}
       <div className="bg-[#08162b] text-[11px] text-slate-300">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5">
@@ -1765,7 +1955,70 @@ export function App() {
             </button>
 
             <button
-              onClick={() => setActiveTab('admin')}
+              type="button"
+              onClick={() => setPhonePreviewMode((p) => !p)}
+              title={
+                phonePreviewMode
+                  ? 'Switch back to full Desktop view'
+                  : 'Preview app inside a Phone frame'
+              }
+              className={`hidden items-center gap-1 rounded px-2 py-0.5 font-bold transition md:inline-flex ${
+                phonePreviewMode
+                  ? 'bg-[#c8963e] text-white'
+                  : 'bg-white/10 text-slate-200 hover:bg-white/20'
+              }`}
+            >
+              {phonePreviewMode ? (
+                <>
+                  <Monitor className="h-3 w-3" />
+                  Desktop View
+                </>
+              ) : (
+                <>
+                  <Smartphone className="h-3 w-3 text-[#f4d08a]" />
+                  Phone View
+                </>
+              )}
+            </button>
+
+            {firebaseUser ? (
+              <div className="inline-flex items-center gap-1.5 rounded bg-white/10 px-2 py-0.5 text-[11px]">
+                {firebaseUser.photoURL && (
+                  <img
+                    src={firebaseUser.photoURL}
+                    alt=""
+                    className="h-4 w-4 rounded-full"
+                  />
+                )}
+                <span className="max-w-[130px] truncate font-semibold text-white">
+                  {firebaseUser.email}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void handleGoogleSignOut();
+                  }}
+                  title="Sign out"
+                  className="rounded p-0.5 text-slate-300 hover:bg-white/15 hover:text-white"
+                >
+                  <LogOut className="h-3 w-3" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  void handleGoogleSignIn();
+                }}
+                className="inline-flex items-center gap-1 rounded bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#13315c] transition hover:bg-slate-100"
+              >
+                <LogIn className="h-3 w-3 text-[#c8963e]" />
+                Sign in with Google
+              </button>
+            )}
+
+            <button
+              onClick={() => navigateToTab('admin')}
               title="Private Stewardship Admin & Joseph Storehouse"
               className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-bold transition ${
                 activeTab === 'admin'
@@ -1792,10 +2045,21 @@ export function App() {
       {/* FLAGSHIP COMMERCE HEADER */}
       <header className="sticky top-0 z-30 bg-[#13315c] text-white shadow-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
+          {/* Left Navigation Menu Toggle */}
+          <button
+            type="button"
+            onClick={() => setNavDrawerOpen(true)}
+            aria-label="Open navigation menu"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-xs font-extrabold text-white transition hover:bg-white/20"
+          >
+            <Menu className="h-5 w-5 text-[#f4d08a]" />
+            <span className="hidden sm:inline">Menu</span>
+          </button>
+
           {/* Brand Logo */}
           <button
             onClick={() => {
-              setActiveTab('marketplace');
+              navigateToTab('marketplace');
               setPillarFilter(0);
               setActiveShopFilter(null);
             }}
@@ -1900,73 +2164,6 @@ export function App() {
             </button>
           </div>
         </div>
-
-        {/* CLEAN TWO-TIER PORTAL & DAILY OPERATIONS NAVIGATION BAR */}
-        <nav className="border-t border-white/10 bg-[#0d2445]">
-          <div className="mx-auto flex max-w-7xl items-center gap-1 overflow-x-auto px-4 py-1.5 text-xs">
-            {[
-              { id: 'marketplace', label: lang.nav.marketplace, icon: Store },
-              { id: 'requests', label: lang.nav.requests, icon: MessageSquarePlus },
-              { id: 'talents', label: lang.nav.talents, icon: Briefcase },
-              { id: 'houses', label: lang.nav.houses, icon: Home },
-              { id: 'academy', label: lang.nav.academy, icon: GraduationCap },
-              { id: 'declaration', label: lang.nav.declaration, icon: ScrollText },
-              { id: 'legislation', label: lang.nav.legislation, icon: Award },
-              { id: 'qr-trust', label: lang.nav.qrTrust, icon: QrCode },
-              { id: 'standards', label: lang.nav.standards, icon: BookOpenCheck },
-              { id: 'governance', label: lang.nav.governance, icon: Scale },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id as TabId)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 font-bold transition ${
-                    active
-                      ? 'bg-white text-[#13315c] shadow-xs'
-                      : 'text-slate-200 hover:bg-white/10 hover:text-white'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
-          <div className="border-t border-white/10 bg-[#08162b]/60">
-            <div className="mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-4 py-1 text-[11px]">
-              <span className="shrink-0 pr-1 font-extrabold uppercase tracking-wider text-[#f4d08a]">
-                Operations:
-              </span>
-              {[
-                { id: 'shop-cockpit', label: lang.nav.shopCockpit, icon: Store },
-                { id: 'member-barter', label: lang.nav.memberBarter, icon: ArrowLeftRight },
-                { id: 'chama-ledger', label: lang.nav.chamaLedger, icon: Landmark },
-                { id: 'courier-hub', label: lang.nav.courierHub, icon: Truck },
-                { id: 'harvest-events', label: lang.nav.harvestEvents, icon: Sprout },
-                { id: 'plans-receipts', label: lang.nav.plansReceipts, icon: Coins },
-              ].map((tab) => {
-                const Icon = tab.icon;
-                const active = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id as TabId)}
-                    className={`inline-flex shrink-0 items-center gap-1 rounded-md px-2.5 py-1 font-bold transition ${
-                      active
-                        ? 'bg-[#c8963e] text-white shadow-2xs'
-                        : 'text-slate-200 hover:bg-white/10 hover:text-white'
-                    }`}
-                  >
-                    <Icon className="h-3 w-3" />
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </nav>
       </header>
 
       {/* MAIN CONTENT */}
@@ -2059,6 +2256,8 @@ export function App() {
                 activeWelfareCode={state.activeWelfareCode}
                 storehouseImpactUsd={storehouseImpactUsd}
                 adminLedger={adminLedger}
+                firebaseUser={firebaseUser}
+                onGoogleSignIn={handleGoogleSignIn}
                 onToggleActiveWelfareCode={handleToggleActiveWelfareCode}
                 onResolveOfficeTicket={handleResolveOfficeTicket}
                 onAdminSetAccountStanding={handleAdminSetAccountStanding}
@@ -2367,6 +2566,7 @@ export function App() {
           </div>
         </div>
       </footer>
+      </div>
     </div>
   );
 }

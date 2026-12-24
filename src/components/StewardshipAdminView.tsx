@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { User } from 'firebase/auth';
 import QRCode from 'qrcode';
 import {
   AlertTriangle,
@@ -76,6 +77,8 @@ interface StewardshipAdminViewProps {
   activeWelfareCode: string | null;
   storehouseImpactUsd: number;
   adminLedger: StewardAdminLedger;
+  firebaseUser?: User | null;
+  onGoogleSignIn?: () => Promise<void>;
   onToggleActiveWelfareCode: (code: string | null) => void;
   onResolveOfficeTicket: (ticketId: string, assignedMerchant: string) => void;
   onAdminSetAccountStanding: (input: {
@@ -112,6 +115,7 @@ interface StewardshipAdminViewProps {
 }
 
 const DEMO_ADMIN_PIN = 'GOSHEN-STEWARD-2026';
+const OWNER_ADMIN_EMAIL = 'k.mwangi012@gmail.com';
 
 const SUSTAINABILITY_STREAMS = [
   {
@@ -164,6 +168,8 @@ export function StewardshipAdminView({
   activeWelfareCode,
   storehouseImpactUsd,
   adminLedger,
+  firebaseUser,
+  onGoogleSignIn,
   onToggleActiveWelfareCode,
   onResolveOfficeTicket,
   onAdminSetAccountStanding,
@@ -179,7 +185,8 @@ export function StewardshipAdminView({
   onOpenConciliationHub,
 }: StewardshipAdminViewProps) {
   const [unlocked, setUnlocked] = useState(false);
-  const [pinInput, setPinInput] = useState(DEMO_ADMIN_PIN);
+  const [pinInput, setPinInput] = useState('');
+  const [showOfflineFallback, setShowOfflineFallback] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [adminTab, setAdminTab] = useState<AdminSubTab>('accounts');
 
@@ -368,6 +375,10 @@ export function StewardshipAdminView({
   }
 
   if (!unlocked) {
+    const signedInEmail = firebaseUser?.email?.toLowerCase() ?? null;
+    const isAuthorizedOwner = signedInEmail === OWNER_ADMIN_EMAIL.toLowerCase();
+    const isWrongAccount = Boolean(signedInEmail && !isAuthorizedOwner);
+
     return (
       <div className="mx-auto max-w-lg rounded-3xl border border-[#13315c]/20 bg-white p-8 shadow-md">
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#13315c] text-[#f4d08a]">
@@ -379,33 +390,91 @@ export function StewardshipAdminView({
         <p className="mt-1.5 text-sm text-slate-600">
           <strong>Account lifecycle authority (Hold, Suspend, Delete), Physical/Online Attendance
           Certificate Granting, Joseph Storehouse reserves, and Ministry Income ledgers</strong> are
-          strictly restricted to authorized Stewards.
+          locked exclusively to the authorized owner Google account.
         </p>
 
-        <form onSubmit={handleUnlock} className="mt-5 space-y-3">
-          <div>
-            <label className="block text-xs font-bold uppercase text-slate-500">
-              Steward Council Access Code
-            </label>
-            <input
-              type="password"
-              value={pinInput}
-              onChange={(e) => setPinInput(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-mono text-sm"
-            />
-            <p className="mt-1 text-[11px] text-slate-500">
-              Steward Code pre-filled: <span className="font-mono font-bold">{DEMO_ADMIN_PIN}</span>
+        {isAuthorizedOwner ? (
+          <div className="mt-5 space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+            <div className="flex items-center gap-2 text-sm font-extrabold text-emerald-800">
+              <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+              Verified Owner: {firebaseUser?.email}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setUnlocked(true);
+                setError(null);
+              }}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#13315c] px-4 py-3 text-sm font-extrabold text-white hover:bg-[#1b4378]"
+            >
+              <Unlock className="h-4 w-4 text-[#f4d08a]" />
+              Enter Steward Admin Console
+            </button>
+          </div>
+        ) : isWrongAccount ? (
+          <div className="mt-5 space-y-2 rounded-2xl border border-rose-200 bg-rose-50 p-4">
+            <div className="flex items-center gap-2 text-sm font-extrabold text-rose-800">
+              <Ban className="h-5 w-5 text-rose-600" />
+              Access Restricted
+            </div>
+            <p className="text-xs text-rose-700">
+              You are signed in as <strong>{firebaseUser?.email}</strong>. Steward Admin access is
+              locked exclusively to <strong>{OWNER_ADMIN_EMAIL}</strong>.
             </p>
           </div>
-          {error && <p className="text-xs font-bold text-rose-600">{error}</p>}
-          <button
-            type="submit"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#13315c] px-4 py-3 text-sm font-extrabold text-white hover:bg-[#1b4378]"
-          >
-            <KeyRound className="h-4 w-4 text-[#f4d08a]" />
-            Unlock Steward Admin Authority
-          </button>
-        </form>
+        ) : (
+          <div className="mt-5 space-y-3">
+            {onGoogleSignIn && (
+              <button
+                type="button"
+                onClick={() => {
+                  void onGoogleSignIn();
+                }}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#13315c] px-4 py-3 text-sm font-extrabold text-white hover:bg-[#1b4378]"
+              >
+                <ShieldCheck className="h-4 w-4 text-[#f4d08a]" />
+                Sign in with Authorized Owner Google Account
+              </button>
+            )}
+
+            <div className="pt-2 text-center">
+              <button
+                type="button"
+                onClick={() => setShowOfflineFallback((v) => !v)}
+                className="text-[11px] font-semibold text-slate-500 underline hover:text-slate-700"
+              >
+                {showOfflineFallback
+                  ? 'Hide offline local steward PIN'
+                  : 'Offline with no internet? Use local steward PIN'}
+              </button>
+            </div>
+
+            {showOfflineFallback && (
+              <form onSubmit={handleUnlock} className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-500">
+                    Offline Steward Council Access Code
+                  </label>
+                  <input
+                    type="password"
+                    value={pinInput}
+                    onChange={(e) => setPinInput(e.target.value)}
+                    placeholder="Enter steward access code"
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-sm"
+                  />
+                </div>
+                {error && <p className="text-xs font-bold text-rose-600">{error}</p>}
+                <button
+                  type="submit"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-800 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-slate-900"
+                >
+                  <KeyRound className="h-4 w-4 text-[#f4d08a]" />
+                  Unlock Offline Steward Admin
+                </button>
+              </form>
+            )}
+          </div>
+        )}
       </div>
     );
   }

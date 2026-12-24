@@ -1,17 +1,18 @@
 # Project Status: Goshen Christian Commerce & Stewardship Portal
-**Last Updated:** 2026-12-23
+**Last Updated:** 2026-12-24
 
 ## Current Objective
-- **All core milestones LIVE & GREEN:** Web App on Firebase Hosting, Cloud Firestore (`eur3`) with real-time sync, Google Sign-In & automatic encrypted Google Drive backup, and **green Android APK cloud build** on GitHub Actions!
+- **Marketplace-First Navigation & Owner-Locked Admin Deployed:** Left pop-out navigation drawer, prominent Google Sign-In, Desktop/Phone preview toggle, and Steward Admin locked to `k.mwangi012@gmail.com` are built, tested, synced to Android, and deploying to Firebase Hosting.
 
 ## Recently Completed
-- **Android APK Cloud Build PASSED** (`#2`, commit `57737e2`, `2m 13s`): GitHub Actions built and uploaded `goshen-market-debug-apk` artifact (`app-debug.apk`).
-- **Live Web App:** https://goshen-market-portal.web.app (Firebase Hosting + PWA offline precache).
-- **Cloud Firestore (`eur3`) + Rules + Live Sync:** Deployed fail-closed `firestore.rules` & `firestore.indexes.json` with real-time `onSnapshot` sync for active listings and QR revocations.
-- **Google Sign-In + Auto Encrypted Backup:** AES-256-GCM rolling snapshots + automatic Drive `appDataFolder` mirroring on sign-in.
+- **Marketplace-First Left Navigation Drawer (`src/App.tsx`):** Removed the crowded two-tier horizontal nav bar so the Marketplace sits prominent immediately; added a left `Menu` button that pops out a slide-in drawer grouped into Marketplace, Community & Governance, Operations, and Administration, auto-closing on navigation.
+- **Google Sign-In & Phone View Toggle (`src/App.tsx`):** Added a prominent **Sign in with Google** button (with avatar/email + Sign Out when signed in) and a **Phone View / Desktop View** toggle button in the top utility bar to preview the app in a `412px` mobile frame on laptop.
+- **Owner-Locked Steward Admin (`src/components/StewardshipAdminView.tsx`):** Locked `Steward Admin` exclusively to `k.mwangi012@gmail.com` (with access restriction for other Google accounts and an optional hidden offline local PIN fallback).
+- **Verified Build:** `tsc -b` (0 errors), Vitest (`6/6` passed), `vite build` (`44` PWA precache entries), and `capacitor sync android` (`EXIT:0`).
+- **Previously Completed:** Custom crown-and-wheat phone/web icon, clean zero-dummy data reset (`portal-state-v8-clean`), Cloud Firestore (`eur3`) live sync, fail-closed `firestore.rules`, auto encrypted backups + Drive sync, and green GitHub Actions APK workflow.
 
 ## Open Issues / Blockers
 - None.
 
 ## Next Exact Step
-- Download and test `app-debug.apk` on an Android device, or prepare a signed Play Store release keystore + custom domain / Cloud Storage bucket when ready.
+- Commit & push to `main` so GitHub Actions builds the updated `app-debug.apk`, then verify live UI at https://goshen-market-portal.web.app.
