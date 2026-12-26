@@ -111,9 +111,16 @@ import {
 import {
   publishListingToFirestore,
   pushAuditHashToFirestore,
+  pushChamaEntryToFirestore,
+  pushFellowshipGroupToFirestore,
   pushOfficeTicketToFirestore,
+  pushOrderToFirestore,
   pushRevocationToFirestore,
+  subscribeLiveChamaEntries,
+  subscribeLiveFellowshipGroups,
+  subscribeLiveHouses,
   subscribeLiveListings,
+  subscribeLiveOrders,
   subscribeLiveRevocations,
 } from './storage/firestoreSync';
 import type { User } from 'firebase/auth';
@@ -351,13 +358,61 @@ export function App() {
         };
       });
     });
+    const unsubHouses = subscribeLiveHouses((remoteHouses) => {
+      if (!active) return;
+      setState((prev) => {
+        if (!prev) return prev;
+        const remoteIds = new Set(remoteHouses.map((h) => h.id));
+        const localOnly = prev.houses.filter((h) => !remoteIds.has(h.id));
+        return { ...prev, houses: [...remoteHouses, ...localOnly] };
+      });
+    });
+    const unsubGroups = subscribeLiveFellowshipGroups((remoteGroups) => {
+      if (!active) return;
+      setState((prev) => {
+        if (!prev) return prev;
+        const remoteIds = new Set(remoteGroups.map((g) => g.id));
+        const localOnly = prev.fellowshipGroups.filter((g) => !remoteIds.has(g.id));
+        return { ...prev, fellowshipGroups: [...remoteGroups, ...localOnly] };
+      });
+    });
     return () => {
       active = false;
       unsubAuth();
       unsubListings();
       unsubRevocations();
+      unsubHouses();
+      unsubGroups();
     };
   }, []);
+
+  // Zone 2 live sync scoped strictly to the signed-in user's UID
+  useEffect(() => {
+    if (!firebaseUser) return;
+    let active = true;
+    const unsubOrders = subscribeLiveOrders(firebaseUser.uid, (remoteOrders) => {
+      if (!active) return;
+      setState((prev) => {
+        if (!prev) return prev;
+        const remoteIds = new Set(remoteOrders.map((o) => o.id));
+        const localOnly = prev.orders.filter((o) => !remoteIds.has(o.id));
+        return { ...prev, orders: [...remoteOrders, ...localOnly] };
+      });
+    });
+    const unsubChama = subscribeLiveChamaEntries(firebaseUser.uid, (remoteEntries) => {
+      if (!active) return;
+      updateOpsVault((prev) => {
+        const remoteIds = new Set(remoteEntries.map((e) => e.id));
+        const localOnly = prev.chamaEntries.filter((e) => !remoteIds.has(e.id));
+        return { ...prev, chamaEntries: [...remoteEntries, ...localOnly] };
+      });
+    });
+    return () => {
+      active = false;
+      unsubOrders();
+      unsubChama();
+    };
+  }, [firebaseUser]);
 
   // Automatic debounced AES-256-GCM background backup (+ Drive appDataFolder mirror when signed in)
   useEffect(() => {
@@ -613,17 +668,18 @@ export function App() {
   }
 
   function handleAddChamaEntry(input: Omit<ChamaLedgerEntry, 'id' | 'createdAtIso'>) {
+    const newEntry: ChamaLedgerEntry = {
+      ...input,
+      id: `chm-${Date.now()}`,
+      createdAtIso: new Date().toISOString().slice(0, 10),
+    };
     updateOpsVault((prev) => ({
       ...prev,
-      chamaEntries: [
-        {
-          ...input,
-          id: `chm-${Date.now()}`,
-          createdAtIso: new Date().toISOString().slice(0, 10),
-        },
-        ...prev.chamaEntries,
-      ],
+      chamaEntries: [newEntry, ...prev.chamaEntries],
     }));
+    if (firebaseUser) {
+      void pushChamaEntryToFirestore(newEntry, firebaseUser.uid);
+    }
   }
 
   function handleReserveHarvestUnits(batchId: string, qty: number) {
@@ -801,6 +857,10 @@ export function App() {
         diasporaRecipient: input.diasporaRecipient,
         createdAt: new Date().toISOString(),
       };
+
+      if (firebaseUser) {
+        void pushOrderToFirestore(newOrder, firebaseUser.uid);
+      }
 
       const entry = appendAuditEntry(
         prev.auditChain,
@@ -1059,7 +1119,9 @@ export function App() {
         { certId, revoked: nextRevoked },
         `${nextRevoked ? 'Revoked' : 'Reinstated'} certificate ${certId} in offline revocation list.`,
       );
-      void pushRevocationToFirestore(certId, nextRevoked);
+      if (firebaseUser) {
+        void pushRevocationToFirestore(certId, nextRevoked, firebaseUser.uid);
+      }
       void pushAuditHashToFirestore(entry);
       return {
         ...prev,
@@ -1321,8 +1383,8 @@ export function App() {
   }
 
   function handleAddFellowshipGroup(input: Omit<FellowshipGroup, 'id'>) {
+    const newGroup: FellowshipGroup = { ...input, id: `fg-${Date.now()}` };
     updateState((prev) => {
-      const newGroup: FellowshipGroup = { ...input, id: `fg-${Date.now()}` };
       const entry = appendAuditEntry(
         prev.auditChain,
         'REFERRAL_VOUCHED',
@@ -1336,6 +1398,9 @@ export function App() {
         auditChain: [...prev.auditChain, entry],
       };
     });
+    if (firebaseUser) {
+      void pushFellowshipGroupToFirestore(newGroup, firebaseUser.uid);
+    }
   }
 
   function handleAddTalentPitch(input: Omit<TalentPitchPost, 'id' | 'createdAt'>) {

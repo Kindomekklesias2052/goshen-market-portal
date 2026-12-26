@@ -61,14 +61,14 @@ interface MarketplaceViewProps {
 }
 
 const PILLAR_IMAGE_MAP: Record<PillarId, string> = {
-  1: '/images/heirloom-grain.jpg',
-  2: '/images/offgrid-solar.jpg',
-  3: '/images/divine-wellness.jpg',
-  4: '/images/heirloom-grain.jpg',
-  5: '/images/bezalel-tech.jpg',
-  6: '/images/heirloom-grain.jpg',
-  7: '/images/bezalel-tech.jpg',
-  8: '/images/bezalel-tech.jpg',
+  1: '/images/heirloom-grain.webp',
+  2: '/images/offgrid-solar.webp',
+  3: '/images/divine-wellness.webp',
+  4: '/images/heirloom-grain.webp',
+  5: '/images/bezalel-tech.webp',
+  6: '/images/heirloom-grain.webp',
+  7: '/images/bezalel-tech.webp',
+  8: '/images/bezalel-tech.webp',
 };
 
 export function MarketplaceView({
@@ -212,22 +212,22 @@ export function MarketplaceView({
         <section aria-label="Browse categories" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
           {[
             {
-              img: '/images/heirloom-grain.jpg',
+              img: '/images/heirloom-grain.webp',
               label: 'Food & Grain',
               pid: 4,
             },
             {
-              img: '/images/offgrid-solar.jpg',
+              img: '/images/offgrid-solar.webp',
               label: 'Solar & Housing',
               pid: 2,
             },
             {
-              img: '/images/divine-wellness.jpg',
+              img: '/images/divine-wellness.webp',
               label: 'Wellness',
               pid: 3,
             },
             {
-              img: '/images/bezalel-tech.jpg',
+              img: '/images/bezalel-tech.webp',
               label: 'Tech & Edu',
               pid: 8,
             },
@@ -594,7 +594,7 @@ export function MarketplaceView({
         </div>
       </div>
 
-      {/* PRODUCTS & SERVICES GRID (Amazon / Jumia / Alibaba Card Layout) */}
+      {/* PRODUCTS & SERVICES GRID */}
       {categoryTab !== 'NEED' && (
         <section className="space-y-4">
           <div className="flex items-center justify-between">
@@ -786,21 +786,14 @@ export function MarketplaceView({
         </section>
       )}
 
-      {/* ALIBABA-STYLE COMMUNITY BUYING REQUESTS (RFQs / NEEDS) */}
+      {/* COMMUNITY BUYING REQUESTS (RFQs / NEEDS) */}
       {(categoryTab === 'ALL' || categoryTab === 'NEED') && (
-        <section className="rounded-3xl border border-[#c8963e]/35 bg-white p-6 shadow-xs">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <section className="rounded-3xl border border-[#c8963e]/35 bg-white p-5 shadow-xs sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">
-                Direct Buying Request (RFQ)
-              </span>
-              <h3 className="mt-2 text-xl font-extrabold text-[#13315c]">
-                Verified Community Needs &amp; Bulk Buying Requests
+              <h3 className="text-lg font-extrabold text-[#13315c] sm:text-xl">
+                Buying Requests ({filteredNeeds.length})
               </h3>
-              <p className="text-xs text-slate-600">
-                Families, Local Houses, and Joseph Storehouses post direct needs so consecrated
-                Christian providers can respond first.
-              </p>
             </div>
             <button
               onClick={() => {

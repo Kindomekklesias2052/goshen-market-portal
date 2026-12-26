@@ -1,18 +1,26 @@
 # Project Status: Goshen Christian Commerce & Stewardship Portal
-**Last Updated:** 2026-12-24
+**Last Updated:** 2026-12-26
 
 ## Current Objective
-- **Marketplace-First Navigation & Owner-Locked Admin Deployed:** Left pop-out navigation drawer, prominent Google Sign-In, Desktop/Phone preview toggle, and Steward Admin locked to `k.mwangi012@gmail.com` are built, tested, synced to Android, and deploying to Firebase Hosting.
+- **All 3 structural upgrades completed locally:** Quick repo/doc cleanup, full Firestore rules + sync alignment & expansion (`listings`, `revocations`, `houses`, `fellowship_groups`, `orders`, `chama_entries`, `office_tickets`, `audit_chain`), and WebP image optimization cutting the PWA precache nearly in half (**5.52 MB → 2.98 MB**).
 
 ## Recently Completed
-- **Marketplace-First Left Navigation Drawer (`src/App.tsx`):** Removed the crowded two-tier horizontal nav bar so the Marketplace sits prominent immediately; added a left `Menu` button that pops out a slide-in drawer grouped into Marketplace, Community & Governance, Operations, and Administration, auto-closing on navigation.
-- **Google Sign-In & Phone View Toggle (`src/App.tsx`):** Added a prominent **Sign in with Google** button (with avatar/email + Sign Out when signed in) and a **Phone View / Desktop View** toggle button in the top utility bar to preview the app in a `412px` mobile frame on laptop.
-- **Owner-Locked Steward Admin (`src/components/StewardshipAdminView.tsx`):** Locked `Steward Admin` exclusively to `k.mwangi012@gmail.com` (with access restriction for other Google accounts and an optional hidden offline local PIN fallback).
-- **Verified Build:** `tsc -b` (0 errors), Vitest (`6/6` passed), `vite build` (`44` PWA precache entries), and `capacitor sync android` (`EXIT:0`).
-- **Previously Completed:** Custom crown-and-wheat phone/web icon, clean zero-dummy data reset (`portal-state-v8-clean`), Cloud Firestore (`eur3`) live sync, fail-closed `firestore.rules`, auto encrypted backups + Drive sync, and green GitHub Actions APK workflow.
+- **Quick Cleanup & Docs:**
+  - Added `.firebase` and `tsconfig.tsbuildinfo` to [.gitignore](file:///C:/Users/LENOVO/.gemini/antigravity/scratch/goshen-portal/.gitignore).
+  - Removed leftover Marketplace copy & outdated comment in [MarketplaceView.tsx](file:///C:/Users/LENOVO/.gemini/antigravity/scratch/goshen-portal/src/components/MarketplaceView.tsx) and trimmed subtitle clutter in [DynamicDiscoveryFeed.tsx](file:///C:/Users/LENOVO/.gemini/antigravity/scratch/goshen-portal/src/components/DynamicDiscoveryFeed.tsx).
+  - Fully refreshed [GOSHEN_PORTAL_ARCHITECTURE.md](file:///C:/Users/LENOVO/.gemini/antigravity/scratch/goshen-portal/docs/GOSHEN_PORTAL_ARCHITECTURE.md) (single top bar + left drawer, 7 Rainbow themes, owner-locked Steward Admin, 9-Module Academy, 6 Operations views, Firestore sync, Drive auto-backup, and Capacitor Android CI).
+- **Firestore Rules & Real-Time Sync Expansion:**
+  - [firestore.rules](file:///C:/Users/LENOVO/.gemini/antigravity/scratch/goshen-portal/firestore.rules) updated via `firestore-rules-author` and validated (`OK: No errors detected.`): added `houses` and `fellowship_groups`, extended optional metadata fields on `listings`, `orders`, and `chama_entries`, and preserved all fail-closed invariants (`stewardAdmin` custom claim, `usuryRate == 0`, immutable WORM `audit_chain`).
+  - [firestoreSync.ts](file:///C:/Users/LENOVO/.gemini/antigravity/scratch/goshen-portal/src/storage/firestoreSync.ts) rewritten to fix 3 schema mismatches (`listings`, `office_tickets`, `revocations`) and add live sync for `houses`, `fellowship_groups`, Zone 2 `orders` (`buyerUid`), and Zone 2 `chama_entries` (`recordedByUid`), wired into [App.tsx](file:///C:/Users/LENOVO/.gemini/antigravity/scratch/goshen-portal/src/App.tsx).
+- **WebP Mobile Speed Optimization:**
+  - Converted all 4 `public/images/*.jpg` assets to WebP (`max 960px`, quality `78`): **`2,848.2 KB` → `298.6 KB` (`89.5%` smaller)**; updated [MarketplaceView.tsx](file:///C:/Users/LENOVO/.gemini/antigravity/scratch/goshen-portal/src/components/MarketplaceView.tsx), [firestoreSync.ts](file:///C:/Users/LENOVO/.gemini/antigravity/scratch/goshen-portal/src/storage/firestoreSync.ts), and [vite.config.ts](file:///C:/Users/LENOVO/.gemini/antigravity/scratch/goshen-portal/vite.config.ts) (`webp` precache).
+  - Removed superseded `.jpg` files; PWA precache dropped from **`5,521.45 KiB` → `2,977.08 KiB`**.
+- **Verified Build:** `tsc -b` (`0` errors), Vitest (`6/6` passed), `vite build` (`45` entries / `2,977.08 KiB`), `capacitor sync android` (`EXIT:0`).
 
-## Open Issues / Blockers
-- None.
+## Open Issues / Notes
+- **Deploy & Push Pending:** New `firestore.rules`, Hosting build, and GitHub push have not yet been deployed/pushed from the local machine.
+- **Note on `chama_entries` & `stewardAdmin` Claims:** `firestore.rules` intentionally keeps `chama_entries` create and `isStewardAdmin()` gated on Firebase Auth custom claims (`houseName`, `stewardAdmin == true`); a Firebase Admin SDK script/Cloud Function is still needed to mint those claims for production multi-user writes.
+- **Future Maintainability:** 5 large files (`App.tsx`, `PrequalificationAcademyView.tsx`, `StewardshipAdminView.tsx`, `GoshenConciergeBot.tsx`, `MarketplaceView.tsx`) can be split incrementally if needed later. `boardPosts`, `talentPitches`, and `workshops` remain local-only for now.
 
 ## Next Exact Step
-- Commit & push to `main` so GitHub Actions builds the updated `app-debug.apk`, then verify live UI at https://goshen-market-portal.web.app.
+- Deploy updated `firestore.rules` + `hosting` to Firebase and push to `origin/main` so GitHub Actions builds the leaner WebP + expanded-sync `app-debug.apk`.

@@ -72,18 +72,11 @@ export function DynamicDiscoveryFeed({
     <section className="space-y-4 rounded-3xl border border-[#c8963e]/40 bg-white p-5 shadow-xs sm:p-6">
       {/* Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-amber-900">
-            <Flame className="h-3.5 w-3.5 text-[#c8963e]" />
-            Fresh Kingdom Discovery Feed • Visit #{visitSeed}
-          </span>
-          <h3 className="mt-1.5 text-lg font-extrabold text-[#13315c] sm:text-xl">
-            Dynamic Highlights: New Products, Sources, Descriptions &amp; Community Posts
+        <div className="flex items-center gap-2">
+          <Flame className="h-5 w-5 text-[#c8963e]" />
+          <h3 className="text-lg font-extrabold text-[#13315c]">
+            Fresh Highlights
           </h3>
-          <p className="text-xs text-slate-600">
-            Rotates fresh consecrated products, farm sources, member requests, and pitches every
-            time you visit—with zero behavioral tracking.
-          </p>
         </div>
 
         <button

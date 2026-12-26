@@ -43,7 +43,7 @@ export default defineConfig({
       workbox: {
         skipWaiting: true,
         clientsClaim: true,
-        globPatterns: ['**/*.{js,css,html,svg,json,jpg,png}'],
+        globPatterns: ['**/*.{js,css,html,svg,json,jpg,png,webp}'],
         runtimeCaching: [
           {
             urlPattern: /\/\.well-known\/(jwks|revocation-list)\.json$/,
